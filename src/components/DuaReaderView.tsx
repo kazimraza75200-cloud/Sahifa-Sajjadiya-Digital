@@ -67,7 +67,9 @@ export const DuaReaderView: React.FC<DuaReaderViewProps> = ({
   const [copiedVerse, setCopiedVerse] = useState<number | null>(null);
   const [editingNoteVerse, setEditingNoteVerse] = useState<number | null>(null);
   const [noteDraft, setNoteDraft] = useState('');
+  const [readProgress, setReadProgress] = useState(0);
   const verseRefs = useRef<Record<number, HTMLElement | null>>({});
+  const articleRef = useRef<HTMLElement | null>(null);
 
   const currentIdx = ALL_PRAYERS.findIndex((p) => p.id === dua.id);
   const prevDua = currentIdx > 0 ? ALL_PRAYERS[currentIdx - 1] : null;
@@ -101,6 +103,59 @@ export const DuaReaderView: React.FC<DuaReaderViewProps> = ({
       });
     }
   }, [activeAudioVerseIndex, isAudioPlaying, dua.verses]);
+
+  // Track reading progress through the current Dua
+  useEffect(() => {
+    let rafId = 0;
+
+    const calculateProgress = () => {
+      const articleEl = articleRef.current;
+      if (!articleEl) {
+        setReadProgress(0);
+        return;
+      }
+
+      const rect = articleEl.getBoundingClientRect();
+      const articleBottom = rect.bottom + window.scrollY;
+      const scrollableDistance = articleBottom - window.innerHeight;
+
+      if (scrollableDistance <= 0) {
+        setReadProgress(100);
+        return;
+      }
+
+      const ratio = Math.min(1, Math.max(0, window.scrollY / scrollableDistance));
+      setReadProgress(ratio * 100);
+    };
+
+    const scheduleCalculation = () => {
+      if (rafId) return;
+      rafId = window.requestAnimationFrame(() => {
+        rafId = 0;
+        calculateProgress();
+      });
+    };
+
+    scheduleCalculation();
+
+    window.addEventListener('scroll', scheduleCalculation, { passive: true });
+    window.addEventListener('resize', scheduleCalculation, { passive: true });
+
+    let resizeObserver: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== 'undefined' && articleRef.current) {
+      resizeObserver = new ResizeObserver(scheduleCalculation);
+      resizeObserver.observe(articleRef.current);
+    }
+
+    return () => {
+      if (rafId) {
+        window.cancelAnimationFrame(rafId);
+      }
+      window.removeEventListener('scroll', scheduleCalculation);
+      window.removeEventListener('resize', scheduleCalculation);
+      resizeObserver?.disconnect();
+    };
+  }, [dua.id, prefs.urduFontSize, prefs.arabicFontSize, prefs.displayMode]);
 
   const handleCopyVerse = async (verseNumber: number, arabic: string, urdu: string) => {
     const formatted = `${arabic}\n\n${urdu}\n— صحیفہ سجادیہ (${dua.urduTitle}، فقرہ ${verseNumber})، ترجمہ: علامہ مفتی جعفر حسینؒ`;
@@ -136,7 +191,23 @@ export const DuaReaderView: React.FC<DuaReaderViewProps> = ({
   ];
 
   return (
-    <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-6 pb-32 md:pb-24">
+    <>
+      {/* Subtle Top Reading Progress Indicator */}
+      <div
+        role="progressbar"
+        aria-label="دعا کے مطالعے کی پیش رفت"
+        aria-valuenow={Math.round(readProgress)}
+        aria-valuemin={0}
+        aria-valuemax={100}
+        className="sticky top-[54px] md:top-16 z-20 -mb-[3px] h-[3px] w-full bg-blue-200/50 dark:bg-blue-950/60 pointer-events-none"
+      >
+        <div
+          className="h-full w-full origin-right bg-[#1E3A8A] dark:bg-[#C8A25B] transition-transform duration-150 ease-out will-change-transform"
+          style={{ transform: `scaleX(${readProgress / 100})` }}
+        />
+      </div>
+
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-6 pb-32 md:pb-24">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         {/* Desktop Collapsible Side Index Rail */}
         <aside className="hidden lg:block lg:col-span-3 sticky top-20 max-h-[calc(100vh-6rem)] overflow-y-auto border-l border-blue-200/80 dark:border-blue-900/60 pl-4">
@@ -353,7 +424,10 @@ export const DuaReaderView: React.FC<DuaReaderViewProps> = ({
             </header>
 
             {/* Verse-by-Verse Reading Column */}
-            <article className="divide-y divide-blue-200/80 dark:divide-blue-900/60">
+            <article
+              ref={articleRef}
+              className="divide-y divide-blue-200/80 dark:divide-blue-900/60"
+            >
               {dua.verses.map((verse, idx) => {
                 const isPlayingThis = isAudioPlaying && activeAudioVerseIndex === idx;
                 const isHighlighted = highlightedVerseNumber === verse.number;
@@ -631,6 +705,7 @@ export const DuaReaderView: React.FC<DuaReaderViewProps> = ({
           </div>
         </div>
       )}
-    </div>
+      </div>
+    </>
   );
 };
