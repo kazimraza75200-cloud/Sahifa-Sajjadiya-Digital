@@ -55,7 +55,7 @@ export function useReadingStore() {
 
     const themeMeta = document.querySelector('meta[name="theme-color"]');
     if (themeMeta) {
-      themeMeta.setAttribute('content', prefs.darkMode ? '#111312' : '#14532D');
+      themeMeta.setAttribute('content', prefs.darkMode ? '#0B1528' : '#1E3A8A');
     }
 
     try {

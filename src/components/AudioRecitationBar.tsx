@@ -100,7 +100,7 @@ export const AudioRecitationBar: React.FC<AudioRecitationBarProps> = ({
       aria-label="آڈیو تلاوت پلیئر"
       className="fixed bottom-14 md:bottom-4 inset-x-0 z-40 px-3 sm:px-6 pointer-events-none"
     >
-      <div className="pointer-events-auto mx-auto max-w-3xl rounded-2xl border border-stone-300 dark:border-stone-700 bg-[#FBF9F5]/95 dark:bg-[#181B19]/95 shadow-2xl backdrop-blur-md p-4">
+      <div className="pointer-events-auto mx-auto max-w-3xl rounded-2xl border border-blue-200 dark:border-blue-800 bg-[#EBF2FA]/95 dark:bg-[#12203A]/95 shadow-2xl backdrop-blur-md p-4">
         {/* Hidden HTML5 Audio Element for Custom Local MP3 Recitations */}
         {customAudioUrl && (
           <audio
@@ -117,14 +117,14 @@ export const AudioRecitationBar: React.FC<AudioRecitationBarProps> = ({
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
             <Volume2
-              className="h-4 w-4 shrink-0 text-[#14532D] dark:text-[#C8A25B]"
+              className="h-4 w-4 shrink-0 text-[#1E3A8A] dark:text-[#C8A25B]"
               aria-hidden="true"
             />
             <div className="min-w-0">
-              <p className="font-nastaleeq-tight text-base font-bold text-stone-900 dark:text-stone-100 truncate">
+              <p className="font-nastaleeq-tight text-base font-bold text-slate-900 dark:text-slate-100 truncate">
                 {dua.urduTitle}
               </p>
-              <p className="font-ui tabular-nums text-xs text-stone-500 dark:text-stone-400 truncate">
+              <p className="font-ui tabular-nums text-xs text-slate-600 dark:text-slate-400 truncate">
                 {mode === 'custom-audio' && customAudioName
                   ? customAudioName
                   : `فقرہ ${activeVerseIndex + 1} از ${dua.verses.length}`}
@@ -137,7 +137,7 @@ export const AudioRecitationBar: React.FC<AudioRecitationBarProps> = ({
             type="button"
             onClick={onClose}
             aria-label="آڈیو پلیئر بند کریں"
-            className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg text-stone-500 hover:text-stone-900 dark:hover:text-stone-100 hover:bg-stone-200/60 dark:hover:bg-stone-800 cursor-pointer"
+            className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg text-slate-500 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-blue-200/60 dark:hover:bg-blue-900/50 cursor-pointer"
           >
             <X className="h-4 w-4" />
           </button>
@@ -147,7 +147,7 @@ export const AudioRecitationBar: React.FC<AudioRecitationBarProps> = ({
         <div className="mt-3">
           {mode === 'custom-audio' && customAudioUrl ? (
             <div className="flex items-center gap-3" dir="ltr">
-              <span className="font-ui tabular-nums text-xs text-stone-500 dark:text-stone-400 w-10">
+              <span className="font-ui tabular-nums text-xs text-slate-500 dark:text-slate-400 w-10">
                 {formatSeconds(customCurrentTime)}
               </span>
               <input
@@ -157,16 +157,16 @@ export const AudioRecitationBar: React.FC<AudioRecitationBarProps> = ({
                 value={customCurrentTime}
                 onChange={(e) => onSeekCustomAudio(Number(e.target.value))}
                 aria-label="آڈیو ٹائم لائن"
-                className="flex-1 accent-[#14532D] dark:accent-[#C8A25B] cursor-pointer"
+                className="flex-1 accent-[#1E3A8A] dark:accent-[#C8A25B] cursor-pointer"
               />
-              <span className="font-ui tabular-nums text-xs text-stone-500 dark:text-stone-400 w-10 text-right">
+              <span className="font-ui tabular-nums text-xs text-slate-500 dark:text-slate-400 w-10 text-right">
                 {formatSeconds(customDuration)}
               </span>
             </div>
           ) : (
-            <div className="h-1.5 w-full overflow-hidden rounded-full bg-stone-200 dark:bg-stone-800">
+            <div className="h-1.5 w-full overflow-hidden rounded-full bg-blue-200 dark:bg-blue-950">
               <div
-                className="h-full bg-[#14532D] dark:bg-[#C8A25B] transition-all duration-150"
+                className="h-full bg-[#1E3A8A] dark:bg-[#C8A25B] transition-all duration-150"
                 style={{ width: `${verseProgress}%` }}
               />
             </div>
@@ -182,7 +182,7 @@ export const AudioRecitationBar: React.FC<AudioRecitationBarProps> = ({
               onClick={onPrevVerse}
               disabled={mode === 'custom-audio' || activeVerseIndex === 0}
               aria-label="پچھلا فقرہ"
-              className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg text-stone-700 dark:text-stone-200 hover:bg-stone-200/70 dark:hover:bg-stone-800 disabled:opacity-35 cursor-pointer"
+              className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg text-slate-700 dark:text-slate-200 hover:bg-blue-200/70 dark:hover:bg-blue-900/50 disabled:opacity-35 cursor-pointer"
             >
               <SkipForward className="h-4 w-4" />
             </button>
@@ -191,7 +191,7 @@ export const AudioRecitationBar: React.FC<AudioRecitationBarProps> = ({
               type="button"
               onClick={onTogglePlay}
               aria-label={isPlaying ? 'روکیں' : 'چلائیں'}
-              className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-full bg-[#14532D] dark:bg-[#C8A25B] text-[#FBF9F5] dark:text-[#111312] hover:bg-[#0F3F22] dark:hover:bg-[#D7B56F] transition-colors cursor-pointer"
+              className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-full bg-[#1E3A8A] dark:bg-[#C8A25B] text-[#F8FAFC] dark:text-[#0B1528] hover:bg-[#172E6E] dark:hover:bg-[#D7B56F] transition-colors cursor-pointer"
             >
               {isPlaying ? (
                 <Pause className="h-5 w-5" />
@@ -207,7 +207,7 @@ export const AudioRecitationBar: React.FC<AudioRecitationBarProps> = ({
                 mode === 'custom-audio' || activeVerseIndex >= dua.verses.length - 1
               }
               aria-label="اگلا فقرہ"
-              className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg text-stone-700 dark:text-stone-200 hover:bg-stone-200/70 dark:hover:bg-stone-800 disabled:opacity-35 cursor-pointer"
+              className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg text-slate-700 dark:text-slate-200 hover:bg-blue-200/70 dark:hover:bg-blue-900/50 disabled:opacity-35 cursor-pointer"
             >
               <SkipBack className="h-4 w-4" />
             </button>
@@ -219,8 +219,8 @@ export const AudioRecitationBar: React.FC<AudioRecitationBarProps> = ({
               aria-pressed={repeatVerse}
               className={`min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg transition-colors cursor-pointer ${
                 repeatVerse
-                  ? 'bg-[#14532D]/15 dark:bg-[#C8A25B]/20 text-[#14532D] dark:text-[#C8A25B]'
-                  : 'text-stone-500 dark:text-stone-400 hover:bg-stone-200/60 dark:hover:bg-stone-800'
+                  ? 'bg-[#1E3A8A]/15 dark:bg-[#C8A25B]/20 text-[#1E3A8A] dark:text-[#C8A25B]'
+                  : 'text-slate-500 dark:text-slate-400 hover:bg-blue-200/60 dark:hover:bg-blue-900/50'
               }`}
             >
               <Repeat className="h-4 w-4" />
@@ -229,7 +229,7 @@ export const AudioRecitationBar: React.FC<AudioRecitationBarProps> = ({
 
           {/* Mode & Speed Selectors */}
           <div className="flex flex-wrap items-center gap-2">
-            <div className="inline-flex items-center rounded-lg bg-stone-200/70 dark:bg-stone-900 p-0.5">
+            <div className="inline-flex items-center rounded-lg bg-blue-200/70 dark:bg-[#0B1528] p-0.5">
               {modes.map((m) => (
                 <button
                   key={m.id}
@@ -237,8 +237,8 @@ export const AudioRecitationBar: React.FC<AudioRecitationBarProps> = ({
                   onClick={() => onChangeMode(m.id)}
                   className={`min-h-[34px] rounded-md px-2.5 text-xs font-nastaleeq-tight transition-colors whitespace-nowrap cursor-pointer ${
                     mode === m.id
-                      ? 'bg-[#FBF9F5] dark:bg-[#242825] text-[#14532D] dark:text-[#E5C98B] font-semibold'
-                      : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-200'
+                      ? 'bg-[#F4F8FD] dark:bg-[#1B2F54] text-[#1E3A8A] dark:text-[#E5C98B] font-semibold'
+                      : 'text-slate-700 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
                   }`}
                 >
                   {m.label}
@@ -253,7 +253,7 @@ export const AudioRecitationBar: React.FC<AudioRecitationBarProps> = ({
                 onChangeRate(rates[nextIdx]);
               }}
               aria-label="رفتار تبدیل کریں"
-              className="min-h-[36px] rounded-lg border border-stone-300 dark:border-stone-700 px-2.5 font-ui tabular-nums text-xs font-medium text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800 cursor-pointer"
+              className="min-h-[36px] rounded-lg border border-blue-200 dark:border-blue-800 bg-[#F4F8FD] dark:bg-[#0B1528] px-2.5 font-ui tabular-nums text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-blue-100 dark:hover:bg-[#192B4D] cursor-pointer"
             >
               {playbackRate}x
             </button>
@@ -271,8 +271,8 @@ export const AudioRecitationBar: React.FC<AudioRecitationBarProps> = ({
               title="اپنی ڈیوائس سے MP3 تلاوت لوڈ کریں"
               className={`min-h-[36px] inline-flex items-center gap-1.5 rounded-lg border px-2.5 text-xs font-nastaleeq-tight transition-colors whitespace-nowrap cursor-pointer ${
                 mode === 'custom-audio'
-                  ? 'border-[#14532D] dark:border-[#C8A25B] text-[#14532D] dark:text-[#C8A25B] bg-[#14532D]/10 dark:bg-[#C8A25B]/15'
-                  : 'border-stone-300 dark:border-stone-700 text-stone-700 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800'
+                  ? 'border-[#1E3A8A] dark:border-[#C8A25B] text-[#1E3A8A] dark:text-[#C8A25B] bg-[#1E3A8A]/10 dark:bg-[#C8A25B]/15'
+                  : 'border-blue-200 dark:border-blue-800 bg-[#F4F8FD] dark:bg-[#0B1528] text-slate-700 dark:text-slate-300 hover:bg-blue-100 dark:hover:bg-[#192B4D]'
               }`}
             >
               <Upload className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />

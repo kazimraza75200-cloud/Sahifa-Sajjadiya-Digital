@@ -15,14 +15,14 @@
   }
 
   body {
-    background-color: #FBF9F5;
-    color: #1C1917;
+    background-color: #EBF2FA;
+    color: #0F172A;
     overflow-x: hidden;
   }
 
   .dark body {
-    background-color: #111312;
-    color: #EAE6DD;
+    background-color: #0B1528;
+    color: #F1F5F9;
   }
 }
 

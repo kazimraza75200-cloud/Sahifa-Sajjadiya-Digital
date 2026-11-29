@@ -56,13 +56,13 @@ export const SearchModal: React.FC<SearchModalProps> = ({
       onClick={onClose}
     >
       <div
-        className="w-full max-w-2xl overflow-hidden rounded-2xl border border-stone-200 dark:border-stone-800 bg-[#FBF9F5] dark:bg-[#181B19] shadow-2xl"
+        className="w-full max-w-2xl overflow-hidden rounded-2xl border border-blue-200 dark:border-blue-900/70 bg-[#EBF2FA] dark:bg-[#12203A] shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Search Input Header */}
-        <div className="flex items-center gap-3 border-b border-stone-200 dark:border-stone-800 px-4 py-3">
+        <div className="flex items-center gap-3 border-b border-blue-200 dark:border-blue-900/70 px-4 py-3">
           <Search
-            className="h-5 w-5 shrink-0 text-[#14532D] dark:text-[#C8A25B]"
+            className="h-5 w-5 shrink-0 text-[#1E3A8A] dark:text-[#C8A25B]"
             aria-hidden="true"
           />
           <input
@@ -71,14 +71,14 @@ export const SearchModal: React.FC<SearchModalProps> = ({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="دعا نمبر، اردو ترجمہ، عربی متن یا موضوع تلاش کریں..."
-            className="flex-1 min-h-[44px] bg-transparent font-nastaleeq-tight text-lg text-stone-900 dark:text-stone-100 placeholder:text-stone-400 focus:outline-none"
+            className="flex-1 min-h-[44px] bg-transparent font-nastaleeq-tight text-lg text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none"
           />
           {query && (
             <button
               type="button"
               onClick={() => setQuery('')}
               aria-label="تلاش صاف کریں"
-              className="min-h-[36px] min-w-[36px] flex items-center justify-center text-stone-400 hover:text-stone-700 dark:hover:text-stone-200 cursor-pointer"
+              className="min-h-[36px] min-w-[36px] flex items-center justify-center text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer"
             >
               <X className="h-4 w-4" />
             </button>
@@ -86,7 +86,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="min-h-[36px] rounded-md border border-stone-300 dark:border-stone-700 px-2.5 text-xs font-ui text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100 cursor-pointer"
+            className="min-h-[36px] rounded-md border border-blue-200 dark:border-blue-800 px-2.5 text-xs font-ui text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 cursor-pointer"
           >
             Esc
           </button>
@@ -96,7 +96,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
         <div className="max-h-[65vh] overflow-y-auto p-4">
           {!query.trim() ? (
             <div className="py-4">
-              <p className="text-xs font-ui text-stone-500 dark:text-stone-400 mb-3">
+              <p className="text-xs font-ui text-slate-600 dark:text-slate-400 mb-3">
                 فوری تلاش کے لیے منتخب موضوعات:
               </p>
               <div className="flex flex-wrap gap-2">
@@ -105,27 +105,27 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                     key={term}
                     type="button"
                     onClick={() => setQuery(term)}
-                    className="min-h-[38px] rounded-lg border border-stone-200 dark:border-stone-700 bg-[#F3EFE6] dark:bg-[#111312] px-3.5 text-sm font-nastaleeq-tight text-stone-800 dark:text-stone-200 hover:border-[#14532D] dark:hover:border-[#C8A25B] transition-colors cursor-pointer"
+                    className="min-h-[38px] rounded-lg border border-blue-200 dark:border-blue-800 bg-[#DCE8F6] dark:bg-[#0B1528] px-3.5 text-sm font-nastaleeq-tight text-slate-800 dark:text-slate-200 hover:border-[#1E3A8A] dark:hover:border-[#C8A25B] transition-colors cursor-pointer"
                   >
                     {term}
                   </button>
                 ))}
               </div>
-              <p className="mt-6 font-nastaleeq-tight text-sm text-stone-500 dark:text-stone-400">
+              <p className="mt-6 font-nastaleeq-tight text-sm text-slate-600 dark:text-slate-400">
                 آپ عربی اعراب (زبر، زیر، پیش) کے بغیر بھی الفاظ تلاش کر سکتے ہیں، یا براہِ راست دعا نمبر (مثلاً 24 یا ٢٤) لکھ سکتے ہیں۔
               </p>
             </div>
           ) : results.length === 0 ? (
             <div className="py-12 text-center">
-              <p className="font-nastaleeq text-xl text-stone-700 dark:text-stone-300">
+              <p className="font-nastaleeq text-xl text-slate-700 dark:text-slate-300">
                 "{query}" کے لیے کوئی دعا یا فقرہ نہیں ملا۔
               </p>
-              <p className="mt-1 font-nastaleeq-tight text-sm text-stone-500 dark:text-stone-400">
+              <p className="mt-1 font-nastaleeq-tight text-sm text-slate-500 dark:text-slate-400">
                 کوئی دوسرا لفظ یا دعا نمبر آزمائیں۔
               </p>
             </div>
           ) : (
-            <div className="divide-y divide-stone-200 dark:divide-stone-800">
+            <div className="divide-y divide-blue-200/80 dark:divide-blue-900/60">
               {results.map((match) => {
                 const cat = CATEGORY_MAP[match.dua.category];
                 return (
@@ -136,11 +136,11 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                       onSelectResult(match.dua.id, match.verseNumber);
                       onClose();
                     }}
-                    className="w-full py-3.5 px-2 text-right flex items-start justify-between gap-4 hover:bg-[#F3EFE6]/70 dark:hover:bg-[#111312] rounded-lg transition-colors cursor-pointer"
+                    className="w-full py-3.5 px-2 text-right flex items-start justify-between gap-4 hover:bg-[#DCE8F6] dark:hover:bg-[#0B1528] rounded-lg transition-colors cursor-pointer"
                   >
                     <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-center gap-2 text-xs font-ui text-stone-500 dark:text-stone-400">
-                        <span className="tabular-nums font-semibold text-[#14532D] dark:text-[#C8A25B]">
+                      <div className="flex flex-wrap items-center gap-2 text-xs font-ui text-slate-600 dark:text-slate-400">
+                        <span className="tabular-nums font-semibold text-[#1E3A8A] dark:text-[#C8A25B]">
                           {match.dua.section === 'sahifa'
                             ? `دعا ${match.dua.displayNumber}`
                             : match.dua.displayNumber}
@@ -155,19 +155,19 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                         )}
                       </div>
 
-                      <h3 className="mt-1 font-nastaleeq-tight text-lg font-bold text-stone-900 dark:text-stone-100">
+                      <h3 className="mt-1 font-nastaleeq-tight text-lg font-bold text-slate-900 dark:text-slate-100">
                         {match.dua.urduTitle}
                       </h3>
 
                       {match.snippetUrdu && (
-                        <p className="mt-1 font-nastaleeq-tight text-sm text-stone-600 dark:text-stone-400 line-clamp-2">
+                        <p className="mt-1 font-nastaleeq-tight text-sm text-slate-600 dark:text-slate-400 line-clamp-2">
                           {match.snippetUrdu}
                         </p>
                       )}
                     </div>
 
                     <ArrowLeft
-                      className="h-4 w-4 mt-2 shrink-0 text-[#14532D] dark:text-[#C8A25B]"
+                      className="h-4 w-4 mt-2 shrink-0 text-[#1E3A8A] dark:text-[#C8A25B]"
                       aria-hidden="true"
                     />
                   </button>

@@ -92,7 +92,7 @@ export default function App() {
     <div
       dir="rtl"
       lang="ur"
-      className="min-h-screen flex flex-col bg-[#FBF9F5] text-[#1C1917] dark:bg-[#111312] dark:text-[#EAE6DD] transition-colors duration-200"
+      className="min-h-screen flex flex-col bg-[#EBF2FA] text-[#0F172A] dark:bg-[#0B1528] dark:text-[#F1F5F9] transition-colors duration-200"
     >
       <Header
         activeTab={activeTab}
@@ -183,16 +183,16 @@ export default function App() {
       </div>
 
       {/* Quiet Archival Footer */}
-      <footer className="hidden md:block border-t border-stone-200 dark:border-stone-800 py-8">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 flex flex-wrap items-center justify-between gap-4 text-xs font-ui text-stone-500 dark:text-stone-400">
-          <p className="font-nastaleeq-tight text-sm text-stone-600 dark:text-stone-400">
+      <footer className="hidden md:block border-t border-blue-200/80 dark:border-blue-900/60 py-8">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 flex flex-wrap items-center justify-between gap-4 text-xs font-ui text-slate-600 dark:text-slate-400">
+          <p className="font-nastaleeq-tight text-sm text-slate-700 dark:text-slate-300">
             الصحیفۃ السجادیۃ الکاملہ — ترجمہ: علامہ مفتی جعفر حسین اعلیٰ اللہ مقامہ
           </p>
           <div className="flex items-center gap-4">
             <button
               type="button"
               onClick={() => handleNavigate('index')}
-              className="hover:text-stone-900 dark:hover:text-stone-100 cursor-pointer"
+              className="hover:text-slate-900 dark:hover:text-slate-100 cursor-pointer"
             >
               فہرستِ دعا
             </button>
@@ -200,7 +200,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => handleNavigate('munajat')}
-              className="hover:text-stone-900 dark:hover:text-stone-100 cursor-pointer"
+              className="hover:text-slate-900 dark:hover:text-slate-100 cursor-pointer"
             >
               مناجاتِ خمسہ عشرہ
             </button>
@@ -209,7 +209,7 @@ export default function App() {
               href={INTERNET_ARCHIVE_SOURCE_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="hover:text-[#14532D] dark:hover:text-[#C8A25B] underline underline-offset-4"
+              className="hover:text-[#1E3A8A] dark:hover:text-[#C8A25B] underline underline-offset-4"
             >
               Internet Archive Reference
             </a>
