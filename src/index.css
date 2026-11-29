@@ -1,0 +1,95 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --font-nastaleeq: 'Jameel Noori Nastaleeq', 'Jameel Noori Nastaleeq Kasheeda', 'Noto Nastaliq Urdu', 'Alvi Nastaleeq', serif;
+    --font-arabic: 'Amiri', 'Traditional Arabic', 'Scheherazade New', serif;
+    --font-editorial: 'Cormorant Garamond', Georgia, serif;
+    --font-ui: 'DM Sans', system-ui, -apple-system, sans-serif;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-ui);
+  }
+
+  body {
+    background-color: #FBF9F5;
+    color: #1C1917;
+    overflow-x: hidden;
+  }
+
+  .dark body {
+    background-color: #111312;
+    color: #EAE6DD;
+  }
+}
+
+/* Jameel Noori Nastaleeq typography with proper Nastaliq line-height & kerning */
+.font-nastaleeq {
+  font-family: var(--font-nastaleeq);
+  line-height: 2.35;
+  word-spacing: 0.08em;
+  font-feature-settings: "liga" 1, "calt" 1, "kern" 1;
+}
+
+.font-nastaleeq-tight {
+  font-family: var(--font-nastaleeq);
+  line-height: 1.9;
+  word-spacing: 0.05em;
+}
+
+.font-arabic {
+  font-family: var(--font-arabic);
+  line-height: 2.15;
+  font-feature-settings: "liga" 1, "calt" 1;
+}
+
+.font-editorial {
+  font-family: var(--font-editorial);
+}
+
+.font-ui {
+  font-family: var(--font-ui);
+}
+
+/* Dark mode optical compensation for delicate scripts */
+.dark .font-nastaleeq,
+.dark .font-arabic {
+  letter-spacing: 0.005em;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Safe area bottom padding for mobile PWA standalone */
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* Subtle archival scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(120, 113, 108, 0.25);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(120, 113, 108, 0.45);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

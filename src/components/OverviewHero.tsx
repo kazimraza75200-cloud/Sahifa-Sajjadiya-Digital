@@ -1,0 +1,351 @@
+import React, { useState } from 'react';
+import { ArrowLeft, BookOpen, ExternalLink, Headphones, Moon, Sun } from 'lucide-react';
+import {
+  ALL_PRAYERS,
+  CATEGORY_MAP,
+  DUA_CATEGORIES,
+  HERO_MANUSCRIPT_IMAGE,
+  INTERNET_ARCHIVE_SOURCE_URL,
+  SHAMSA_MEDALLION_IMAGE,
+} from '../data/sahifaCatalog';
+import { DuaCategoryId, DuaItem, LastReadState } from '../types/sahifa';
+import { PWAInstallButton } from './PWAInstallButton';
+
+interface OverviewHeroProps {
+  lastRead: LastReadState | null;
+  darkMode: boolean;
+  onToggleDarkMode: () => void;
+  onSelectDua: (duaId: string, verseNumber?: number) => void;
+  onBrowseCategory: (categoryId: DuaCategoryId) => void;
+  onOpenIndex: () => void;
+}
+
+export const OverviewHero: React.FC<OverviewHeroProps> = ({
+  lastRead,
+  darkMode,
+  onToggleDarkMode,
+  onSelectDua,
+  onBrowseCategory,
+  onOpenIndex,
+}) => {
+  const [heroImgFailed, setHeroImgFailed] = useState(false);
+  const [medallionFailed, setMedallionFailed] = useState(false);
+
+  const lastReadDua: DuaItem | undefined = lastRead
+    ? ALL_PRAYERS.find((d) => d.id === lastRead.duaId)
+    : undefined;
+
+  const featuredDuas = ALL_PRAYERS.filter((d) => d.featured).slice(0, 8);
+  const categoryList = DUA_CATEGORIES.filter((c) => c.id !== 'all');
+
+  return (
+    <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pb-24 md:pb-16">
+      {/* Archival Manuscript Marquee Hero: balanced 2-column split */}
+      <section className="py-8 md:py-12 border-b border-stone-200 dark:border-stone-800">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch">
+          {/* Editorial Title Column */}
+          <div className="lg:col-span-6 flex flex-col justify-between">
+            <div>
+              <div className="flex flex-wrap items-center gap-2 text-xs font-ui text-stone-500 dark:text-stone-400">
+                <span>امام علی زین العابدین علیہ السلام</span>
+                <span aria-hidden="true">·</span>
+                <span>ترجمہ: علامہ مفتی جعفر حسین اعلیٰ اللہ مقامہ</span>
+              </div>
+
+              <h1
+                className="mt-4 font-nastaleeq text-4xl sm:text-5xl lg:text-[3.4rem] font-bold text-stone-900 dark:text-[#F3EFE6] leading-[1.9]"
+                style={{ textWrap: 'balance' }}
+              >
+                صحیفہ سجادیہ کاملہ اردو
+              </h1>
+
+              <p className="mt-2 font-editorial text-lg sm:text-xl italic text-[#8C6239] dark:text-[#C8A25B]">
+                Al-Sahifa Al-Kamilah Al-Sajjadiyya — The Psalms of Islam
+              </p>
+
+              <p className="mt-5 font-nastaleeq text-lg sm:text-xl text-stone-700 dark:text-stone-300 max-w-2xl">
+                زبورِ آلِ محمدؑ کی ۵۴ کامل دعائیں اور ۱۵ مناجاتِ خمسہ عشرہ — مستند عربی متن اور علامہ مفتی جعفر حسینؒ کے سلیس و بلیغ اردو ترجمے کے ساتھ، جمیل نوری نستعلیق رسم الخط، نائٹ موڈ، آڈیو تلاوت اور مکمل آف لائن مطالعے کی سہولت سے آراستہ۔
+              </p>
+            </div>
+
+            {/* Primary Reading Actions */}
+            <div className="mt-8 space-y-4">
+              <div className="flex flex-wrap items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() =>
+                    lastReadDua
+                      ? onSelectDua(lastReadDua.id, lastRead?.verseNumber)
+                      : onSelectDua('dua-1')
+                  }
+                  className="inline-flex min-h-[48px] items-center gap-2.5 rounded-lg bg-[#14532D] dark:bg-[#C8A25B] px-6 py-2.5 text-[#FBF9F5] dark:text-[#111312] hover:bg-[#0F3F22] dark:hover:bg-[#D7B56F] transition-colors cursor-pointer"
+                >
+                  <BookOpen className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span className="font-nastaleeq-tight text-lg font-medium leading-none pb-0.5">
+                    {lastReadDua
+                      ? `مطالعہ جاری رکھیں: دعا ${lastReadDua.urduNumber}`
+                      : 'پہلی دعا سے تلاوت شروع کریں'}
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={onOpenIndex}
+                  className="inline-flex min-h-[48px] items-center gap-2 rounded-lg border border-stone-300 dark:border-stone-700 px-5 py-2.5 text-stone-800 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800/80 transition-colors cursor-pointer"
+                >
+                  <span className="font-nastaleeq-tight text-lg leading-none pb-0.5">
+                    مکمل فہرستِ دعا
+                  </span>
+                  <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
+                </button>
+
+                <button
+                  type="button"
+                  onClick={onToggleDarkMode}
+                  className="inline-flex min-h-[48px] items-center gap-2 rounded-lg border border-stone-200 dark:border-stone-800 bg-[#F3EFE6]/70 dark:bg-[#181B19] px-4 py-2.5 text-stone-700 dark:text-stone-200 hover:border-stone-300 dark:hover:border-stone-700 transition-colors cursor-pointer"
+                  aria-label={darkMode ? 'ڈے موڈ فعال کریں' : 'نائٹ موڈ فعال کریں'}
+                >
+                  {darkMode ? (
+                    <Sun className="h-4 w-4 text-[#C8A25B]" aria-hidden="true" />
+                  ) : (
+                    <Moon className="h-4 w-4 text-[#14532D]" aria-hidden="true" />
+                  )}
+                  <span className="font-nastaleeq-tight text-base leading-none pb-0.5">
+                    {darkMode ? 'روشن موڈ' : 'نائٹ موڈ'}
+                  </span>
+                </button>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-4 pt-1">
+                <PWAInstallButton />
+                <a
+                  href={INTERNET_ARCHIVE_SOURCE_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 text-xs font-ui text-stone-500 dark:text-stone-400 hover:text-[#14532D] dark:hover:text-[#C8A25B] underline underline-offset-4 transition-colors"
+                >
+                  <span>Internet Archive Edition — Mufti Jafar Husain</span>
+                  <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                </a>
+              </div>
+            </div>
+          </div>
+
+          {/* Illuminated Manuscript Focal Image */}
+          <div className="lg:col-span-6">
+            <figure className="relative h-full min-h-[260px] sm:min-h-[340px] overflow-hidden rounded-xl border border-stone-200 dark:border-stone-800 bg-[#EBE6DF] dark:bg-[#181B19]">
+              {!heroImgFailed ? (
+                <img
+                  src={HERO_MANUSCRIPT_IMAGE}
+                  alt="قدیم اسلامی تذہیب و نقاشی سے مزین صحیفہ سجادیہ کا مخطوطہ"
+                  referrerPolicy="no-referrer"
+                  onError={() => setHeroImgFailed(true)}
+                  className="h-full w-full object-cover"
+                />
+              ) : (
+                <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-[#14532D] via-[#0F3D21] to-[#1C1917] p-8 text-center">
+                  <span className="font-arabic text-3xl text-[#E5C98B]">
+                    بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
+                  </span>
+                  <span className="mt-3 font-nastaleeq text-2xl text-[#FBF9F5]">
+                    الصحیفۃ السجادیۃ الکاملہ
+                  </span>
+                </div>
+              )}
+              <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent" />
+              <figcaption className="absolute bottom-0 inset-x-0 p-5 sm:p-6 text-[#FBF9F5]">
+                <p className="font-arabic text-xl sm:text-2xl text-[#E5C98B]">
+                  الْحَمْدُ لِلَّهِ الْأَوَّلِ بِلَا أَوَّلٍ كَانَ قَبْلَهُ
+                </p>
+                <p className="mt-1.5 font-nastaleeq-tight text-sm sm:text-base text-stone-200">
+                  آغازِ دعا اول · حمد و ثنائے الٰہی — انٹرنیٹ کے بغیر بھی مکمل مطالعہ دستیاب
+                </p>
+              </figcaption>
+            </figure>
+          </div>
+        </div>
+
+        {/* Full-Width Archival Operational Utility Ribbon (4-col strip below split) */}
+        <div className="mt-8 grid grid-cols-2 lg:grid-cols-4 gap-4 border-t border-stone-200 dark:border-stone-800 pt-6">
+          <div>
+            <p className="font-ui tabular-nums text-2xl font-semibold text-stone-900 dark:text-stone-100">
+              54
+            </p>
+            <p className="font-nastaleeq-tight text-base text-stone-600 dark:text-stone-400">
+              مکمل دعائیں مع اردو ترجمہ
+            </p>
+          </div>
+          <div>
+            <p className="font-ui tabular-nums text-2xl font-semibold text-stone-900 dark:text-stone-100">
+              15
+            </p>
+            <p className="font-nastaleeq-tight text-base text-stone-600 dark:text-stone-400">
+              مناجاتِ خمسہ عشرہ
+            </p>
+          </div>
+          <div>
+            <p className="font-nastaleeq-tight text-xl font-semibold text-[#14532D] dark:text-[#C8A25B]">
+              جمیل نوری نستعلیق
+            </p>
+            <p className="font-nastaleeq-tight text-base text-stone-600 dark:text-stone-400">
+              خوش خط و قابلِ تنظیم فانٹ
+            </p>
+          </div>
+          <div>
+            <p className="font-nastaleeq-tight text-xl font-semibold text-stone-900 dark:text-stone-100">
+              آف لائن و آڈیو تلاوت
+            </p>
+            <p className="font-nastaleeq-tight text-base text-stone-600 dark:text-stone-400">
+              موبائل PWA اور بُک مارکنگ
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* Featured Essential Duas */}
+      <section className="py-10 md:py-12 border-b border-stone-200 dark:border-stone-800">
+        <div className="flex flex-wrap items-end justify-between gap-4 mb-7">
+          <div>
+            <p className="text-xs font-ui text-[#8C6239] dark:text-[#C8A25B]">
+              منتخب اور کثرت سے پڑھی جانے والی دعائیں
+            </p>
+            <h2 className="mt-1 font-nastaleeq-tight text-3xl font-bold text-stone-900 dark:text-stone-100">
+              اہم اور مشہور دعائیں
+            </h2>
+          </div>
+          <button
+            type="button"
+            onClick={onOpenIndex}
+            className="font-nastaleeq-tight text-base text-[#14532D] dark:text-[#C8A25B] hover:underline underline-offset-4 cursor-pointer"
+          >
+            تمام ۵۴ دعائیں دیکھیں ←
+          </button>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+          {featuredDuas.map((dua) => {
+            const cat = CATEGORY_MAP[dua.category];
+            return (
+              <button
+                key={dua.id}
+                type="button"
+                onClick={() => onSelectDua(dua.id)}
+                className="group text-right flex flex-col justify-between rounded-xl border border-stone-200 dark:border-stone-800 bg-[#F3EFE6]/55 dark:bg-[#181B19] p-5 hover:border-[#14532D]/40 dark:hover:border-[#C8A25B]/50 transition-colors cursor-pointer"
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2 text-xs font-ui text-stone-500 dark:text-stone-400">
+                    <span className="tabular-nums font-semibold text-[#14532D] dark:text-[#C8A25B]">
+                      {dua.section === 'sahifa' ? `دعا ${dua.displayNumber}` : dua.displayNumber}
+                    </span>
+                    <span>{cat?.urduLabel}</span>
+                  </div>
+
+                  <h3 className="mt-3 font-nastaleeq-tight text-xl font-bold text-stone-900 dark:text-stone-100 group-hover:text-[#14532D] dark:group-hover:text-[#E5C98B] transition-colors">
+                    {dua.urduTitle}
+                  </h3>
+
+                  <p className="mt-2 font-arabic text-base text-stone-500 dark:text-stone-400 line-clamp-1">
+                    {dua.arabicTitle}
+                  </p>
+                </div>
+
+                <div className="mt-5 pt-3 border-t border-stone-200/80 dark:border-stone-800 flex items-center justify-between text-xs font-ui text-stone-500 dark:text-stone-400">
+                  <span className="tabular-nums">
+                    {dua.verses.length} فقرات · {dua.readMinutes} منٹ
+                  </span>
+                  <span className="inline-flex items-center gap-1 text-[#14532D] dark:text-[#C8A25B]">
+                    <Headphones className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>تلاوت</span>
+                  </span>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* Thematic Categories + Scholarly Monograph Block */}
+      <section className="py-10 md:py-12">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+          <div className="lg:col-span-7">
+            <p className="text-xs font-ui text-[#8C6239] dark:text-[#C8A25B]">
+              موضوعاتی تقسیم برائے آسان تلاش
+            </p>
+            <h2 className="mt-1 font-nastaleeq-tight text-3xl font-bold text-stone-900 dark:text-stone-100">
+              موضوعات کے مطابق فہرست
+            </h2>
+
+            <div className="mt-6 divide-y divide-stone-200 dark:divide-stone-800 border-t border-b border-stone-200 dark:border-stone-800">
+              {categoryList.map((cat) => {
+                const count = ALL_PRAYERS.filter((p) => p.category === cat.id).length;
+                return (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    onClick={() => onBrowseCategory(cat.id)}
+                    className="w-full py-4 flex items-center justify-between gap-4 text-right hover:bg-[#F3EFE6]/60 dark:hover:bg-[#181B19] px-2 -mx-2 rounded-lg transition-colors cursor-pointer"
+                  >
+                    <div className="min-w-0">
+                      <h3 className="font-nastaleeq-tight text-xl font-semibold text-stone-900 dark:text-stone-100">
+                        {cat.urduLabel}
+                      </h3>
+                      <p className="font-nastaleeq-tight text-sm text-stone-600 dark:text-stone-400 mt-0.5 truncate">
+                        {cat.descriptionUrdu}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-3 shrink-0 text-xs font-ui text-stone-500 dark:text-stone-400">
+                      <span className="tabular-nums">{count} دعائیں</span>
+                      <ArrowLeft className="h-4 w-4 text-[#14532D] dark:text-[#C8A25B]" aria-hidden="true" />
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Archival Edition Note with Shamsa Artwork */}
+          <aside className="lg:col-span-5 rounded-xl border border-stone-200 dark:border-stone-800 bg-[#F3EFE6]/50 dark:bg-[#181B19] overflow-hidden">
+            <div className="aspect-[4/3] w-full overflow-hidden bg-[#EBE6DF] dark:bg-[#141715]">
+              {!medallionFailed ? (
+                <img
+                  src={SHAMSA_MEDALLION_IMAGE}
+                  alt="اسلامی شمسہ نقاشی اور قدیمی مخطوطہ"
+                  referrerPolicy="no-referrer"
+                  onError={() => setMedallionFailed(true)}
+                  className="h-full w-full object-cover"
+                />
+              ) : (
+                <div className="flex h-full w-full items-center justify-center bg-[#14532D] text-[#E5C98B] font-arabic text-2xl">
+                  الصحيفة السجادية
+                </div>
+              )}
+            </div>
+            <div className="p-6">
+              <p className="text-xs font-ui text-[#8C6239] dark:text-[#C8A25B]">
+                تعارفِ ترجمہ و اشاعت
+              </p>
+              <h3 className="mt-1 font-nastaleeq-tight text-2xl font-bold text-stone-900 dark:text-stone-100">
+                علامہ مفتی جعفر حسین اعلیٰ اللہ مقامہ
+              </h3>
+              <p className="mt-3 font-nastaleeq text-base sm:text-lg text-stone-700 dark:text-stone-300">
+                علامہ مفتی جعفر حسینؒ کا اردو ترجمہ صحیفہ سجادیہ اپنی علمی پختگی، فصاحت و بلاغت اور روحانی تاثیر کے باعث برصغیر میں سب سے زیادہ معتبر اور مقبول مانا جاتا ہے۔ یہ ویب ایپ اسی علمی ورثے کو جدید موبائل اور ڈیسک ٹاپ قارئین کے لیے سہل اور آف لائن دستیاب بناتی ہے۔
+              </p>
+              <div className="mt-5 pt-4 border-t border-stone-200 dark:border-stone-800 flex items-center justify-between text-xs font-ui text-stone-500 dark:text-stone-400">
+                <span>مکمل ۵۴ دعائیں + ۱۵ مناجات</span>
+                <a
+                  href={INTERNET_ARCHIVE_SOURCE_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 text-[#14532D] dark:text-[#C8A25B] hover:underline"
+                >
+                  <span>اصل ماخذ</span>
+                  <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                </a>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+    </div>
+  );
+};

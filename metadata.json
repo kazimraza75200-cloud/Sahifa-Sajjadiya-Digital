@@ -1,0 +1,6 @@
+{
+  "name": "Sahifa-e-Sajjadiya Kamila Urdu",
+  "description": "صحیفہ سجادیہ کاملہ اردو (ترجمہ: علامہ مفتی جعفر حسین اعلیٰ اللہ مقامہ) — Jameel Noori Nastaleeq digital reader with offline PWA access, night mode, verse search, audio recitation, and bookmarks.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

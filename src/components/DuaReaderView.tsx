@@ -1,0 +1,636 @@
+import React, { useEffect, useRef, useState } from 'react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  Bookmark,
+  BookmarkCheck,
+  Check,
+  Copy,
+  Headphones,
+  List,
+  Minus,
+  Moon,
+  Pause,
+  Play,
+  Plus,
+  RotateCcw,
+  Sun,
+} from 'lucide-react';
+import { ALL_PRAYERS, CATEGORY_MAP } from '../data/sahifaCatalog';
+import { DisplayMode, DuaItem, ReadingPreferences, VerseBookmark } from '../types/sahifa';
+import { PWAInstallButton } from './PWAInstallButton';
+
+interface DuaReaderViewProps {
+  dua: DuaItem;
+  highlightedVerseNumber: number | null;
+  prefs: ReadingPreferences;
+  onToggleDarkMode: () => void;
+  onAdjustFontSize: (delta: number) => void;
+  onResetFontSize: () => void;
+  onSetDisplayMode: (mode: DisplayMode) => void;
+  onSelectDua: (duaId: string) => void;
+  isDuaBookmarked: boolean;
+  onToggleDuaBookmark: () => void;
+  isVerseBookmarked: (verseNumber: number) => boolean;
+  verseBookmarks: VerseBookmark[];
+  onToggleVerseBookmark: (verseNumber: number) => void;
+  onUpdateVerseNote: (key: string, note: string) => void;
+  onPlayFromVerse: (verseIndex: number) => void;
+  onToggleAudioPanel: () => void;
+  activeAudioVerseIndex: number;
+  isAudioPlaying: boolean;
+  isAudioOpen: boolean;
+}
+
+export const DuaReaderView: React.FC<DuaReaderViewProps> = ({
+  dua,
+  highlightedVerseNumber,
+  prefs,
+  onToggleDarkMode,
+  onAdjustFontSize,
+  onResetFontSize,
+  onSetDisplayMode,
+  onSelectDua,
+  isDuaBookmarked,
+  onToggleDuaBookmark,
+  isVerseBookmarked,
+  verseBookmarks,
+  onToggleVerseBookmark,
+  onUpdateVerseNote,
+  onPlayFromVerse,
+  onToggleAudioPanel,
+  activeAudioVerseIndex,
+  isAudioPlaying,
+  isAudioOpen,
+}) => {
+  const [showMobileIndexDrawer, setShowMobileIndexDrawer] = useState(false);
+  const [copiedVerse, setCopiedVerse] = useState<number | null>(null);
+  const [editingNoteVerse, setEditingNoteVerse] = useState<number | null>(null);
+  const [noteDraft, setNoteDraft] = useState('');
+  const verseRefs = useRef<Record<number, HTMLElement | null>>({});
+
+  const currentIdx = ALL_PRAYERS.findIndex((p) => p.id === dua.id);
+  const prevDua = currentIdx > 0 ? ALL_PRAYERS[currentIdx - 1] : null;
+  const nextDua =
+    currentIdx >= 0 && currentIdx < ALL_PRAYERS.length - 1
+      ? ALL_PRAYERS[currentIdx + 1]
+      : null;
+
+  const category = CATEGORY_MAP[dua.category];
+
+  // Scroll to highlighted verse (from search or bookmark jump)
+  useEffect(() => {
+    if (highlightedVerseNumber && verseRefs.current[highlightedVerseNumber]) {
+      verseRefs.current[highlightedVerseNumber]?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'center',
+      });
+    } else {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }, [dua.id, highlightedVerseNumber]);
+
+  // Smoothly keep active audio verse in view while playing
+  useEffect(() => {
+    if (!isAudioPlaying) return;
+    const activeVerse = dua.verses[activeAudioVerseIndex];
+    if (activeVerse && verseRefs.current[activeVerse.number]) {
+      verseRefs.current[activeVerse.number]?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'center',
+      });
+    }
+  }, [activeAudioVerseIndex, isAudioPlaying, dua.verses]);
+
+  const handleCopyVerse = async (verseNumber: number, arabic: string, urdu: string) => {
+    const formatted = `${arabic}\n\n${urdu}\n— صحیفہ سجادیہ (${dua.urduTitle}، فقرہ ${verseNumber})، ترجمہ: علامہ مفتی جعفر حسینؒ`;
+    try {
+      await navigator.clipboard.writeText(formatted);
+      setCopiedVerse(verseNumber);
+      setTimeout(() => setCopiedVerse(null), 2000);
+    } catch {
+      // Fallback ignored
+    }
+  };
+
+  const openNoteEditor = (verseNumber: number) => {
+    const key = `${dua.id}:${verseNumber}`;
+    const existing = verseBookmarks.find((v) => v.key === key);
+    if (!existing) {
+      onToggleVerseBookmark(verseNumber);
+    }
+    setNoteDraft(existing?.note ?? '');
+    setEditingNoteVerse(verseNumber);
+  };
+
+  const saveNote = (verseNumber: number) => {
+    const key = `${dua.id}:${verseNumber}`;
+    onUpdateVerseNote(key, noteDraft.trim());
+    setEditingNoteVerse(null);
+  };
+
+  const displayModes: { id: DisplayMode; label: string }[] = [
+    { id: 'both', label: 'عربی + اردو' },
+    { id: 'urdu', label: 'صرف اردو' },
+    { id: 'arabic', label: 'صرف عربی' },
+  ];
+
+  return (
+    <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-6 pb-32 md:pb-24">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        {/* Desktop Collapsible Side Index Rail */}
+        <aside className="hidden lg:block lg:col-span-3 sticky top-20 max-h-[calc(100vh-6rem)] overflow-y-auto border-l border-stone-200 dark:border-stone-800 pl-4">
+          <div className="pb-3 mb-2 border-b border-stone-200 dark:border-stone-800 flex items-center justify-between">
+            <h2 className="font-nastaleeq-tight text-lg font-bold text-stone-900 dark:text-stone-100">
+              فہرستِ دعائیں
+            </h2>
+            <span className="font-ui tabular-nums text-xs text-stone-500 dark:text-stone-400">
+              {ALL_PRAYERS.length}
+            </span>
+          </div>
+          <nav aria-label="دعاؤں کی سائیڈ فہرست" className="space-y-0.5">
+            {ALL_PRAYERS.map((item) => {
+              const active = item.id === dua.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => onSelectDua(item.id)}
+                  className={`w-full text-right flex items-baseline gap-2.5 rounded-lg px-2.5 py-2 transition-colors cursor-pointer ${
+                    active
+                      ? 'bg-[#14532D] dark:bg-[#C8A25B] text-[#FBF9F5] dark:text-[#111312] font-semibold'
+                      : 'text-stone-700 dark:text-stone-300 hover:bg-[#F3EFE6] dark:hover:bg-[#181B19]'
+                  }`}
+                >
+                  <span
+                    className={`font-ui tabular-nums text-xs shrink-0 ${
+                      active
+                        ? 'text-[#E5C98B] dark:text-[#111312]'
+                        : 'text-stone-400 dark:text-stone-500'
+                    }`}
+                  >
+                    {item.section === 'sahifa' ? item.displayNumber : `م${item.number}`}
+                  </span>
+                  <span className="font-nastaleeq-tight text-base truncate">
+                    {item.urduTitle}
+                  </span>
+                </button>
+              );
+            })}
+          </nav>
+        </aside>
+
+        {/* Main Reading Sanctuary */}
+        <main className="lg:col-span-9">
+          <div className="mx-auto max-w-3xl">
+            {/* Workspace Reading Control Toolbar */}
+            <div className="mb-8 rounded-xl border border-stone-200 dark:border-stone-800 bg-[#F3EFE6]/70 dark:bg-[#181B19] p-3 sm:p-4">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                {/* Left Group: Mobile Index + Display Mode */}
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setShowMobileIndexDrawer(true)}
+                    className="lg:hidden inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-stone-300 dark:border-stone-700 bg-[#FBF9F5] dark:bg-[#111312] px-3 text-sm text-stone-800 dark:text-stone-200 cursor-pointer"
+                  >
+                    <List className="h-4 w-4" aria-hidden="true" />
+                    <span className="font-nastaleeq-tight leading-none pb-0.5">فہرست</span>
+                  </button>
+
+                  <div
+                    role="group"
+                    aria-label="متن کی نمائش"
+                    className="inline-flex items-center rounded-lg bg-stone-200/70 dark:bg-stone-900 p-1"
+                  >
+                    {displayModes.map((m) => (
+                      <button
+                        key={m.id}
+                        type="button"
+                        onClick={() => onSetDisplayMode(m.id)}
+                        className={`min-h-[34px] rounded-md px-2.5 sm:px-3 text-xs sm:text-sm font-nastaleeq-tight transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                          prefs.displayMode === m.id
+                            ? 'bg-[#FBF9F5] dark:bg-[#242825] text-[#14532D] dark:text-[#E5C98B] shadow-xs font-semibold'
+                            : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-200'
+                        }`}
+                      >
+                        {m.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Right Group: Font Size, Night Mode, Audio, Bookmark */}
+                <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                  {/* Adjustable Font Size Controls */}
+                  <div
+                    role="group"
+                    aria-label="فانٹ کا سائز"
+                    className="inline-flex items-center rounded-lg border border-stone-300/80 dark:border-stone-700 bg-[#FBF9F5] dark:bg-[#111312]"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => onAdjustFontSize(-2)}
+                      disabled={prefs.urduFontSize <= 16}
+                      aria-label="فانٹ چھوٹا کریں"
+                      className="min-h-[40px] min-w-[38px] flex items-center justify-center text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800 disabled:opacity-40 rounded-r-lg cursor-pointer"
+                    >
+                      <Minus className="h-4 w-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={onResetFontSize}
+                      title="اصل سائز بحال کریں"
+                      className="min-h-[40px] px-2 font-ui tabular-nums text-xs text-stone-600 dark:text-stone-300 hover:text-[#14532D] dark:hover:text-[#C8A25B] flex items-center gap-1 cursor-pointer"
+                    >
+                      <span>{prefs.urduFontSize}</span>
+                      <RotateCcw className="h-3 w-3 opacity-60" aria-hidden="true" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onAdjustFontSize(2)}
+                      disabled={prefs.urduFontSize >= 34}
+                      aria-label="فانٹ بڑا کریں"
+                      className="min-h-[40px] min-w-[38px] flex items-center justify-center text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800 disabled:opacity-40 rounded-l-lg cursor-pointer"
+                    >
+                      <Plus className="h-4 w-4" />
+                    </button>
+                  </div>
+
+                  {/* Night Mode Toggle */}
+                  <button
+                    type="button"
+                    onClick={onToggleDarkMode}
+                    aria-label={prefs.darkMode ? 'روشن موڈ' : 'نائٹ موڈ'}
+                    className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg border border-stone-300/80 dark:border-stone-700 bg-[#FBF9F5] dark:bg-[#111312] text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors cursor-pointer"
+                  >
+                    {prefs.darkMode ? (
+                      <Sun className="h-4 w-4 text-[#C8A25B]" />
+                    ) : (
+                      <Moon className="h-4 w-4 text-[#14532D]" />
+                    )}
+                  </button>
+
+                  {/* Listen to Recitation Trigger */}
+                  <button
+                    type="button"
+                    onClick={onToggleAudioPanel}
+                    className={`min-h-[40px] inline-flex items-center gap-1.5 rounded-lg px-3.5 text-sm transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                      isAudioOpen
+                        ? 'bg-[#14532D] dark:bg-[#C8A25B] text-[#FBF9F5] dark:text-[#111312]'
+                        : 'border border-stone-300/80 dark:border-stone-700 bg-[#FBF9F5] dark:bg-[#111312] text-stone-800 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800'
+                    }`}
+                  >
+                    <Headphones className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span className="font-nastaleeq-tight leading-none pb-0.5">آڈیو تلاوت</span>
+                  </button>
+
+                  {/* Bookmark Whole Dua */}
+                  <button
+                    type="button"
+                    onClick={onToggleDuaBookmark}
+                    aria-label={isDuaBookmarked ? 'دعا بُک مارک سے ہٹائیں' : 'دعا بُک مارک کریں'}
+                    aria-pressed={isDuaBookmarked}
+                    className={`min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg border transition-colors cursor-pointer ${
+                      isDuaBookmarked
+                        ? 'border-[#14532D] dark:border-[#C8A25B] bg-[#14532D]/10 dark:bg-[#C8A25B]/15 text-[#14532D] dark:text-[#C8A25B]'
+                        : 'border-stone-300/80 dark:border-stone-700 bg-[#FBF9F5] dark:bg-[#111312] text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800'
+                    }`}
+                  >
+                    {isDuaBookmarked ? (
+                      <BookmarkCheck className="h-4 w-4" />
+                    ) : (
+                      <Bookmark className="h-4 w-4" />
+                    )}
+                  </button>
+                </div>
+              </div>
+
+              {/* Optional Install PWA Action when available */}
+              <div className="mt-2 empty:hidden">
+                <PWAInstallButton compact />
+              </div>
+            </div>
+
+            {/* Archival Dua Title Composition */}
+            <header className="text-center pb-8 border-b border-stone-200 dark:border-stone-800">
+              <div className="flex flex-wrap items-center justify-center gap-2 text-xs font-ui text-stone-500 dark:text-stone-400">
+                <span className="tabular-nums font-semibold text-[#14532D] dark:text-[#C8A25B]">
+                  {dua.section === 'sahifa' ? `دعا نمبر ${dua.displayNumber}` : dua.displayNumber}
+                </span>
+                <span aria-hidden="true">·</span>
+                <span>{category?.urduLabel}</span>
+                <span aria-hidden="true">·</span>
+                <span className="tabular-nums">{dua.verses.length} فقرات</span>
+                <span aria-hidden="true">·</span>
+                <span className="tabular-nums">{dua.readMinutes} منٹ</span>
+              </div>
+
+              <h1 className="mt-4 font-nastaleeq text-3xl sm:text-4xl font-bold text-stone-900 dark:text-[#F3EFE6] leading-[2.05]">
+                {dua.urduTitle}
+              </h1>
+
+              <p className="mt-2 font-arabic text-xl sm:text-2xl text-[#14532D] dark:text-[#C8A25B]">
+                {dua.arabicTitle}
+              </p>
+
+              <p className="mt-1 font-editorial text-base italic text-stone-500 dark:text-stone-400">
+                {dua.englishTitle}
+              </p>
+
+              <p className="mt-5 mx-auto max-w-2xl font-nastaleeq text-base sm:text-lg text-stone-600 dark:text-stone-300">
+                {dua.introUrdu}
+              </p>
+
+              {/* Classical Bismillah Ornament */}
+              <div className="mt-8 pt-6 border-t border-stone-200/70 dark:border-stone-800/70">
+                <p
+                  className="font-arabic text-2xl sm:text-3xl text-stone-800 dark:text-[#E5C98B]"
+                  lang="ar"
+                >
+                  بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
+                </p>
+              </div>
+            </header>
+
+            {/* Verse-by-Verse Reading Column */}
+            <article className="divide-y divide-stone-200 dark:divide-stone-800">
+              {dua.verses.map((verse, idx) => {
+                const isPlayingThis = isAudioPlaying && activeAudioVerseIndex === idx;
+                const isHighlighted = highlightedVerseNumber === verse.number;
+                const bookmarked = isVerseBookmarked(verse.number);
+                const bookmarkRecord = verseBookmarks.find(
+                  (v) => v.key === `${dua.id}:${verse.number}`
+                );
+
+                return (
+                  <section
+                    key={verse.number}
+                    ref={(el) => {
+                      verseRefs.current[verse.number] = el;
+                    }}
+                    className={`py-7 sm:py-9 px-3 sm:px-5 -mx-3 sm:-mx-5 rounded-xl transition-colors ${
+                      isPlayingThis
+                        ? 'bg-[#14532D]/[0.06] dark:bg-[#C8A25B]/[0.10]'
+                        : isHighlighted
+                        ? 'bg-amber-50/90 dark:bg-amber-900/15'
+                        : ''
+                    }`}
+                  >
+                    {/* Quiet Verse Header Row */}
+                    <div className="flex items-center justify-between gap-4 mb-4">
+                      <span className="font-ui tabular-nums text-xs text-stone-500 dark:text-stone-400">
+                        فقرہ {verse.number} / {dua.verses.length}
+                      </span>
+
+                      <div className="flex items-center gap-1">
+                        <button
+                          type="button"
+                          onClick={() => onPlayFromVerse(idx)}
+                          aria-label={`فقرہ ${verse.number} سے تلاوت سنیں`}
+                          className="min-h-[38px] min-w-[38px] flex items-center justify-center rounded-lg text-stone-500 dark:text-stone-400 hover:text-[#14532D] dark:hover:text-[#C8A25B] hover:bg-stone-200/60 dark:hover:bg-stone-800 transition-colors cursor-pointer"
+                        >
+                          {isPlayingThis ? (
+                            <Pause className="h-4 w-4 text-[#14532D] dark:text-[#C8A25B]" />
+                          ) : (
+                            <Play className="h-4 w-4" />
+                          )}
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => openNoteEditor(verse.number)}
+                          aria-label={
+                            bookmarked ? 'فقرہ بُک مارک و نوٹ ترمیم کریں' : 'فقرہ بُک مارک کریں'
+                          }
+                          aria-pressed={bookmarked}
+                          className={`min-h-[38px] min-w-[38px] flex items-center justify-center rounded-lg transition-colors cursor-pointer ${
+                            bookmarked
+                              ? 'text-[#14532D] dark:text-[#C8A25B] bg-[#14532D]/10 dark:bg-[#C8A25B]/15'
+                              : 'text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100 hover:bg-stone-200/60 dark:hover:bg-stone-800'
+                          }`}
+                        >
+                          {bookmarked ? (
+                            <BookmarkCheck className="h-4 w-4" />
+                          ) : (
+                            <Bookmark className="h-4 w-4" />
+                          )}
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() =>
+                            handleCopyVerse(verse.number, verse.arabic, verse.urdu)
+                          }
+                          aria-label={`فقرہ ${verse.number} کاپی کریں`}
+                          className="min-h-[38px] min-w-[38px] flex items-center justify-center rounded-lg text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100 hover:bg-stone-200/60 dark:hover:bg-stone-800 transition-colors cursor-pointer"
+                        >
+                          {copiedVerse === verse.number ? (
+                            <Check className="h-4 w-4 text-[#14532D] dark:text-[#C8A25B]" />
+                          ) : (
+                            <Copy className="h-4 w-4" />
+                          )}
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Arabic Supplication Text */}
+                    {(prefs.displayMode === 'both' || prefs.displayMode === 'arabic') && (
+                      <p
+                        lang="ar"
+                        style={{ fontSize: `${prefs.arabicFontSize}px` }}
+                        className="font-arabic text-stone-900 dark:text-[#F5F2EB] leading-[2.2]"
+                      >
+                        {verse.arabic}
+                      </p>
+                    )}
+
+                    {/* Urdu Translation in Jameel Noori Nastaleeq */}
+                    {(prefs.displayMode === 'both' || prefs.displayMode === 'urdu') && (
+                      <p
+                        lang="ur"
+                        style={{ fontSize: `${prefs.urduFontSize}px` }}
+                        className={`font-nastaleeq text-stone-700 dark:text-stone-300 ${
+                          prefs.displayMode === 'both' ? 'mt-5' : ''
+                        }`}
+                      >
+                        {verse.urdu}
+                      </p>
+                    )}
+
+                    {/* Saved Personal Reflection Note Display */}
+                    {bookmarkRecord?.note && editingNoteVerse !== verse.number && (
+                      <div className="mt-4 rounded-lg border border-stone-200 dark:border-stone-800 bg-[#F3EFE6]/60 dark:bg-[#181B19] px-4 py-2.5 flex items-start justify-between gap-3">
+                        <p className="font-nastaleeq-tight text-sm text-stone-600 dark:text-stone-300">
+                          <span className="font-semibold text-[#14532D] dark:text-[#C8A25B]">
+                            ذاتی نوٹ:{' '}
+                          </span>
+                          {bookmarkRecord.note}
+                        </p>
+                        <button
+                          type="button"
+                          onClick={() => openNoteEditor(verse.number)}
+                          className="text-xs font-ui text-stone-500 hover:text-stone-900 dark:hover:text-stone-100 shrink-0 cursor-pointer"
+                        >
+                          ترمیم
+                        </button>
+                      </div>
+                    )}
+
+                    {/* Inline Note Editor */}
+                    {editingNoteVerse === verse.number && (
+                      <div className="mt-4 rounded-lg border border-stone-300 dark:border-stone-700 bg-[#F3EFE6]/70 dark:bg-[#181B19] p-3">
+                        <label
+                          htmlFor={`note-${verse.number}`}
+                          className="block font-nastaleeq-tight text-sm text-stone-700 dark:text-stone-300 mb-2"
+                        >
+                          اس فقرے کے ساتھ ذاتی یادداشت محفوظ کریں (اختیاری):
+                        </label>
+                        <textarea
+                          id={`note-${verse.number}`}
+                          rows={2}
+                          value={noteDraft}
+                          onChange={(e) => setNoteDraft(e.target.value)}
+                          placeholder="اپنا تاثر یا یادداشت یہاں لکھیں..."
+                          className="w-full rounded-md border border-stone-300 dark:border-stone-700 bg-[#FBF9F5] dark:bg-[#111312] p-2.5 font-nastaleeq-tight text-base text-stone-900 dark:text-stone-100 focus:border-[#14532D] dark:focus:border-[#C8A25B] focus:outline-none"
+                        />
+                        <div className="mt-2.5 flex items-center justify-between gap-2">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              onToggleVerseBookmark(verse.number);
+                              setEditingNoteVerse(null);
+                            }}
+                            className="text-xs font-nastaleeq-tight text-red-700 dark:text-red-400 hover:underline cursor-pointer"
+                          >
+                            بُک مارک ہٹائیں
+                          </button>
+                          <div className="flex items-center gap-2">
+                            <button
+                              type="button"
+                              onClick={() => setEditingNoteVerse(null)}
+                              className="min-h-[36px] px-3 rounded-md text-xs font-nastaleeq-tight text-stone-600 dark:text-stone-400 hover:bg-stone-200/70 dark:hover:bg-stone-800 cursor-pointer"
+                            >
+                              منسوخ
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => saveNote(verse.number)}
+                              className="min-h-[36px] px-4 rounded-md bg-[#14532D] dark:bg-[#C8A25B] text-[#FBF9F5] dark:text-[#111312] text-xs font-nastaleeq-tight font-medium cursor-pointer"
+                            >
+                              محفوظ کریں
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                  </section>
+                );
+              })}
+            </article>
+
+            {/* Previous / Next Dua Navigation Footer */}
+            <nav
+              aria-label="گزشتہ اور اگلی دعا"
+              className="mt-10 pt-6 border-t border-stone-200 dark:border-stone-800 grid grid-cols-1 sm:grid-cols-2 gap-4"
+            >
+              {prevDua ? (
+                <button
+                  type="button"
+                  onClick={() => onSelectDua(prevDua.id)}
+                  className="flex items-center gap-3 rounded-xl border border-stone-200 dark:border-stone-800 p-4 text-right hover:bg-[#F3EFE6]/60 dark:hover:bg-[#181B19] transition-colors cursor-pointer"
+                >
+                  <ArrowRight className="h-5 w-5 shrink-0 text-[#14532D] dark:text-[#C8A25B]" />
+                  <div className="min-w-0">
+                    <p className="text-xs font-ui text-stone-500 dark:text-stone-400">
+                      پچھلی دعا · {prevDua.displayNumber}
+                    </p>
+                    <p className="font-nastaleeq-tight text-lg font-semibold text-stone-900 dark:text-stone-100 truncate">
+                      {prevDua.urduTitle}
+                    </p>
+                  </div>
+                </button>
+              ) : (
+                <div />
+              )}
+
+              {nextDua && (
+                <button
+                  type="button"
+                  onClick={() => onSelectDua(nextDua.id)}
+                  className="flex items-center justify-between gap-3 rounded-xl border border-stone-200 dark:border-stone-800 p-4 text-left hover:bg-[#F3EFE6]/60 dark:hover:bg-[#181B19] transition-colors cursor-pointer"
+                >
+                  <div className="min-w-0 text-right flex-1">
+                    <p className="text-xs font-ui text-stone-500 dark:text-stone-400">
+                      اگلی دعا · {nextDua.displayNumber}
+                    </p>
+                    <p className="font-nastaleeq-tight text-lg font-semibold text-stone-900 dark:text-stone-100 truncate">
+                      {nextDua.urduTitle}
+                    </p>
+                  </div>
+                  <ArrowLeft className="h-5 w-5 shrink-0 text-[#14532D] dark:text-[#C8A25B]" />
+                </button>
+              )}
+            </nav>
+          </div>
+        </main>
+      </div>
+
+      {/* Mobile Bottom Sheet Index Drawer */}
+      {showMobileIndexDrawer && (
+        <div
+          className="fixed inset-0 z-50 lg:hidden flex items-end bg-black/55 backdrop-blur-sm"
+          role="dialog"
+          aria-modal="true"
+          aria-label="فہرستِ دعائیں"
+          onClick={() => setShowMobileIndexDrawer(false)}
+        >
+          <div
+            className="w-full max-h-[78vh] rounded-t-3xl bg-[#FBF9F5] dark:bg-[#181B19] border-t border-stone-200 dark:border-stone-800 flex flex-col overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="w-10 h-1.5 bg-stone-300 dark:bg-stone-700 rounded-full mx-auto my-3 shrink-0" />
+            <div className="px-5 pb-3 border-b border-stone-200 dark:border-stone-800 flex items-center justify-between">
+              <h2 className="font-nastaleeq-tight text-xl font-bold text-stone-900 dark:text-stone-100">
+                دعا منتخب کریں
+              </h2>
+              <button
+                type="button"
+                onClick={() => setShowMobileIndexDrawer(false)}
+                className="min-h-[40px] px-3 text-sm font-nastaleeq-tight text-stone-600 dark:text-stone-300 cursor-pointer"
+              >
+                بند کریں
+              </button>
+            </div>
+            <div className="overflow-y-auto p-3 space-y-1 pb-safe">
+              {ALL_PRAYERS.map((item) => {
+                const active = item.id === dua.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => {
+                      onSelectDua(item.id);
+                      setShowMobileIndexDrawer(false);
+                    }}
+                    className={`w-full min-h-[48px] text-right flex items-center gap-3 rounded-xl px-3.5 py-2 transition-colors cursor-pointer ${
+                      active
+                        ? 'bg-[#14532D] dark:bg-[#C8A25B] text-[#FBF9F5] dark:text-[#111312] font-semibold'
+                        : 'text-stone-800 dark:text-stone-200 hover:bg-stone-200/60 dark:hover:bg-stone-800'
+                    }`}
+                  >
+                    <span className="font-ui tabular-nums text-xs w-8 shrink-0 opacity-80">
+                      {item.section === 'sahifa' ? item.displayNumber : `م${item.number}`}
+                    </span>
+                    <span className="font-nastaleeq-tight text-lg truncate">
+                      {item.urduTitle}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
