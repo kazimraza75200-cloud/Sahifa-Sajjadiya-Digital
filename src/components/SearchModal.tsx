@@ -1,6 +1,8 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, Search, X } from 'lucide-react';
+import { motion } from 'motion/react';
 import { CATEGORY_MAP, searchSahifa } from '../data/sahifaCatalog';
+import { HOVER_SPRING } from './HoverMotionPrimitives';
 
 interface SearchModalProps {
   isOpen: boolean;
@@ -101,14 +103,17 @@ export const SearchModal: React.FC<SearchModalProps> = ({
               </p>
               <div className="flex flex-wrap gap-2">
                 {SUGGESTED_QUERIES.map((term) => (
-                  <button
+                  <motion.button
                     key={term}
                     type="button"
                     onClick={() => setQuery(term)}
-                    className="min-h-[38px] rounded-lg border border-blue-200 dark:border-blue-800 bg-[#DCE8F6] dark:bg-[#0B1528] px-3.5 text-sm font-nastaleeq-tight text-slate-800 dark:text-slate-200 hover:border-[#1E3A8A] dark:hover:border-[#C8A25B] transition-colors cursor-pointer"
+                    whileHover={{ y: -2, scale: 1.03 }}
+                    whileTap={{ scale: 0.96 }}
+                    transition={HOVER_SPRING}
+                    className="min-h-[38px] rounded-lg border border-blue-200 dark:border-blue-800 bg-[#DCE8F6] dark:bg-[#0B1528] px-3.5 text-sm font-nastaleeq-tight text-slate-800 dark:text-slate-200 hover:border-[#1E3A8A] dark:hover:border-[#C8A25B] hover:text-[#1E3A8A] dark:hover:text-[#E5C98B] transition-colors cursor-pointer"
                   >
                     {term}
-                  </button>
+                  </motion.button>
                 ))}
               </div>
               <p className="mt-6 font-nastaleeq-tight text-sm text-slate-600 dark:text-slate-400">
@@ -129,14 +134,17 @@ export const SearchModal: React.FC<SearchModalProps> = ({
               {results.map((match) => {
                 const cat = CATEGORY_MAP[match.dua.category];
                 return (
-                  <button
+                  <motion.button
                     key={`${match.dua.id}-${match.verseNumber ?? 'title'}`}
                     type="button"
                     onClick={() => {
                       onSelectResult(match.dua.id, match.verseNumber);
                       onClose();
                     }}
-                    className="w-full py-3.5 px-2 text-right flex items-start justify-between gap-4 hover:bg-[#DCE8F6] dark:hover:bg-[#0B1528] rounded-lg transition-colors cursor-pointer"
+                    whileHover={{ x: -4 }}
+                    whileTap={{ scale: 0.992 }}
+                    transition={HOVER_SPRING}
+                    className="group hover-rtl-hairline w-full py-3.5 px-2 text-right flex items-start justify-between gap-4 hover:bg-[#DCE8F6] dark:hover:bg-[#0B1528] rounded-lg transition-colors cursor-pointer"
                   >
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2 text-xs font-ui text-slate-600 dark:text-slate-400">
@@ -155,7 +163,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                         )}
                       </div>
 
-                      <h3 className="mt-1 font-nastaleeq-tight text-lg font-bold text-slate-900 dark:text-slate-100">
+                      <h3 className="mt-1 font-nastaleeq-tight text-lg font-bold text-slate-900 dark:text-slate-100 group-hover:text-[#1E3A8A] dark:group-hover:text-[#E5C98B] transition-colors">
                         {match.dua.urduTitle}
                       </h3>
 
@@ -167,10 +175,10 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                     </div>
 
                     <ArrowLeft
-                      className="h-4 w-4 mt-2 shrink-0 text-[#1E3A8A] dark:text-[#C8A25B]"
+                      className="h-4 w-4 mt-2 shrink-0 text-[#1E3A8A] dark:text-[#C8A25B] transition-transform duration-200 ease-out group-hover:-translate-x-1.5"
                       aria-hidden="true"
                     />
-                  </button>
+                  </motion.button>
                 );
               })}
             </div>

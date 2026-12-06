@@ -16,8 +16,10 @@ import {
   RotateCcw,
   Sun,
 } from 'lucide-react';
+import { motion } from 'motion/react';
 import { ALL_PRAYERS, CATEGORY_MAP } from '../data/sahifaCatalog';
 import { DisplayMode, DuaItem, ReadingPreferences, VerseBookmark } from '../types/sahifa';
+import { HOVER_SPRING, LuminousManuscriptCard } from './HoverMotionPrimitives';
 import { PWAInstallButton } from './PWAInstallButton';
 
 interface DuaReaderViewProps {
@@ -223,10 +225,13 @@ export const DuaReaderView: React.FC<DuaReaderViewProps> = ({
             {ALL_PRAYERS.map((item) => {
               const active = item.id === dua.id;
               return (
-                <button
+                <motion.button
                   key={item.id}
                   type="button"
                   onClick={() => onSelectDua(item.id)}
+                  whileHover={active ? undefined : { x: -3 }}
+                  whileTap={{ scale: 0.99 }}
+                  transition={HOVER_SPRING}
                   className={`w-full text-right flex items-baseline gap-2.5 rounded-lg px-2.5 py-2 transition-colors cursor-pointer ${
                     active
                       ? 'bg-[#1E3A8A] dark:bg-[#C8A25B] text-[#F8FAFC] dark:text-[#0B1528] font-semibold'
@@ -245,7 +250,7 @@ export const DuaReaderView: React.FC<DuaReaderViewProps> = ({
                   <span className="font-nastaleeq-tight text-base truncate">
                     {item.urduTitle}
                   </span>
-                </button>
+                </motion.button>
               );
             })}
           </nav>
@@ -328,39 +333,51 @@ export const DuaReaderView: React.FC<DuaReaderViewProps> = ({
                   </div>
 
                   {/* Night Mode Toggle */}
-                  <button
+                  <motion.button
                     type="button"
                     onClick={onToggleDarkMode}
                     aria-label={prefs.darkMode ? 'روشن موڈ' : 'نائٹ موڈ'}
-                    className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg border border-blue-200 dark:border-blue-800 bg-[#F4F8FD] dark:bg-[#0B1528] text-slate-700 dark:text-slate-200 hover:bg-blue-100 dark:hover:bg-[#192B4D] transition-colors cursor-pointer"
+                    whileHover={{ y: -1.5, scale: 1.05 }}
+                    whileTap={{ scale: 0.94 }}
+                    transition={HOVER_SPRING}
+                    className="group min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg border border-blue-200 dark:border-blue-800 bg-[#F4F8FD] dark:bg-[#0B1528] text-slate-700 dark:text-slate-200 hover:bg-blue-100 dark:hover:bg-[#192B4D] transition-colors cursor-pointer"
                   >
                     {prefs.darkMode ? (
-                      <Sun className="h-4 w-4 text-[#C8A25B]" />
+                      <Sun className="h-4 w-4 text-[#C8A25B] transition-transform duration-300 ease-out group-hover:rotate-45" />
                     ) : (
-                      <Moon className="h-4 w-4 text-[#1E3A8A]" />
+                      <Moon className="h-4 w-4 text-[#1E3A8A] transition-transform duration-300 ease-out group-hover:-rotate-12" />
                     )}
-                  </button>
+                  </motion.button>
 
                   {/* Listen to Recitation Trigger */}
-                  <button
+                  <motion.button
                     type="button"
                     onClick={onToggleAudioPanel}
-                    className={`min-h-[40px] inline-flex items-center gap-1.5 rounded-lg px-3.5 text-sm transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                    whileHover={{ y: -1.5, scale: 1.02 }}
+                    whileTap={{ scale: 0.97 }}
+                    transition={HOVER_SPRING}
+                    className={`hover-shimmer group min-h-[40px] inline-flex items-center gap-1.5 rounded-lg px-3.5 text-sm transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                       isAudioOpen
                         ? 'bg-[#1E3A8A] dark:bg-[#C8A25B] text-[#F8FAFC] dark:text-[#0B1528]'
                         : 'border border-blue-200 dark:border-blue-800 bg-[#F4F8FD] dark:bg-[#0B1528] text-slate-800 dark:text-slate-200 hover:bg-blue-100 dark:hover:bg-[#192B4D]'
                     }`}
                   >
-                    <Headphones className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <Headphones
+                      className="h-4 w-4 shrink-0 transition-transform duration-200 ease-out group-hover:scale-110"
+                      aria-hidden="true"
+                    />
                     <span className="font-nastaleeq-tight leading-none pb-0.5">آڈیو تلاوت</span>
-                  </button>
+                  </motion.button>
 
                   {/* Bookmark Whole Dua */}
-                  <button
+                  <motion.button
                     type="button"
                     onClick={onToggleDuaBookmark}
                     aria-label={isDuaBookmarked ? 'دعا بُک مارک سے ہٹائیں' : 'دعا بُک مارک کریں'}
                     aria-pressed={isDuaBookmarked}
+                    whileHover={{ y: -1.5, scale: 1.08 }}
+                    whileTap={{ scale: 0.92 }}
+                    transition={HOVER_SPRING}
                     className={`min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg border transition-colors cursor-pointer ${
                       isDuaBookmarked
                         ? 'border-[#1E3A8A] dark:border-[#C8A25B] bg-[#1E3A8A]/10 dark:bg-[#C8A25B]/15 text-[#1E3A8A] dark:text-[#C8A25B]'
@@ -372,7 +389,7 @@ export const DuaReaderView: React.FC<DuaReaderViewProps> = ({
                     ) : (
                       <Bookmark className="h-4 w-4" />
                     )}
-                  </button>
+                  </motion.button>
                 </div>
               </div>
 
@@ -442,25 +459,28 @@ export const DuaReaderView: React.FC<DuaReaderViewProps> = ({
                     ref={(el) => {
                       verseRefs.current[verse.number] = el;
                     }}
-                    className={`py-7 sm:py-9 px-3 sm:px-5 -mx-3 sm:-mx-5 rounded-xl transition-colors ${
+                    className={`group/verse py-7 sm:py-9 px-3 sm:px-5 -mx-3 sm:-mx-5 rounded-xl transition-colors duration-200 ${
                       isPlayingThis
                         ? 'bg-[#1E3A8A]/[0.08] dark:bg-[#C8A25B]/[0.12]'
                         : isHighlighted
                         ? 'bg-blue-200/50 dark:bg-blue-800/30'
-                        : ''
+                        : 'hover:bg-[#DCE8F6]/50 dark:hover:bg-[#12203A]/55'
                     }`}
                   >
                     {/* Quiet Verse Header Row */}
                     <div className="flex items-center justify-between gap-4 mb-4">
-                      <span className="font-ui tabular-nums text-xs text-slate-500 dark:text-slate-400">
+                      <span className="font-ui tabular-nums text-xs text-slate-500 dark:text-slate-400 group-hover/verse:text-[#1E3A8A] dark:group-hover/verse:text-[#C8A25B] transition-colors">
                         فقرہ {verse.number} / {dua.verses.length}
                       </span>
 
                       <div className="flex items-center gap-1">
-                        <button
+                        <motion.button
                           type="button"
                           onClick={() => onPlayFromVerse(idx)}
                           aria-label={`فقرہ ${verse.number} سے تلاوت سنیں`}
+                          whileHover={{ scale: 1.12 }}
+                          whileTap={{ scale: 0.92 }}
+                          transition={HOVER_SPRING}
                           className="min-h-[38px] min-w-[38px] flex items-center justify-center rounded-lg text-slate-500 dark:text-slate-400 hover:text-[#1E3A8A] dark:hover:text-[#C8A25B] hover:bg-blue-200/50 dark:hover:bg-blue-900/50 transition-colors cursor-pointer"
                         >
                           {isPlayingThis ? (
@@ -468,15 +488,18 @@ export const DuaReaderView: React.FC<DuaReaderViewProps> = ({
                           ) : (
                             <Play className="h-4 w-4" />
                           )}
-                        </button>
+                        </motion.button>
 
-                        <button
+                        <motion.button
                           type="button"
                           onClick={() => openNoteEditor(verse.number)}
                           aria-label={
                             bookmarked ? 'فقرہ بُک مارک و نوٹ ترمیم کریں' : 'فقرہ بُک مارک کریں'
                           }
                           aria-pressed={bookmarked}
+                          whileHover={{ scale: 1.12 }}
+                          whileTap={{ scale: 0.92 }}
+                          transition={HOVER_SPRING}
                           className={`min-h-[38px] min-w-[38px] flex items-center justify-center rounded-lg transition-colors cursor-pointer ${
                             bookmarked
                               ? 'text-[#1E3A8A] dark:text-[#C8A25B] bg-[#1E3A8A]/10 dark:bg-[#C8A25B]/15'
@@ -488,14 +511,17 @@ export const DuaReaderView: React.FC<DuaReaderViewProps> = ({
                           ) : (
                             <Bookmark className="h-4 w-4" />
                           )}
-                        </button>
+                        </motion.button>
 
-                        <button
+                        <motion.button
                           type="button"
                           onClick={() =>
                             handleCopyVerse(verse.number, verse.arabic, verse.urdu)
                           }
                           aria-label={`فقرہ ${verse.number} کاپی کریں`}
+                          whileHover={{ scale: 1.12 }}
+                          whileTap={{ scale: 0.92 }}
+                          transition={HOVER_SPRING}
                           className="min-h-[38px] min-w-[38px] flex items-center justify-center rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-blue-200/50 dark:hover:bg-blue-900/50 transition-colors cursor-pointer"
                         >
                           {copiedVerse === verse.number ? (
@@ -503,7 +529,7 @@ export const DuaReaderView: React.FC<DuaReaderViewProps> = ({
                           ) : (
                             <Copy className="h-4 w-4" />
                           )}
-                        </button>
+                        </motion.button>
                       </div>
                     </div>
 
@@ -608,41 +634,41 @@ export const DuaReaderView: React.FC<DuaReaderViewProps> = ({
               className="mt-10 pt-6 border-t border-blue-200/80 dark:border-blue-900/60 grid grid-cols-1 sm:grid-cols-2 gap-4"
             >
               {prevDua ? (
-                <button
-                  type="button"
+                <LuminousManuscriptCard
                   onClick={() => onSelectDua(prevDua.id)}
-                  className="flex items-center gap-3 rounded-xl border border-blue-200 dark:border-blue-900/70 bg-[#DCE8F6]/50 dark:bg-[#12203A]/80 p-4 text-right hover:bg-[#DCE8F6] dark:hover:bg-[#12203A] transition-colors cursor-pointer"
+                  tiltIntensity={2.2}
+                  className="group flex items-center gap-3 rounded-xl border border-blue-200 dark:border-blue-900/70 bg-[#DCE8F6]/50 dark:bg-[#12203A]/80 p-4 text-right hover:bg-[#DCE8F6] dark:hover:bg-[#12203A] hover:border-[#1E3A8A]/50 dark:hover:border-[#C8A25B]/60 transition-colors cursor-pointer"
                 >
-                  <ArrowRight className="h-5 w-5 shrink-0 text-[#1E3A8A] dark:text-[#C8A25B]" />
-                  <div className="min-w-0">
+                  <ArrowRight className="relative z-10 h-5 w-5 shrink-0 text-[#1E3A8A] dark:text-[#C8A25B] transition-transform duration-200 ease-out group-hover:translate-x-1" />
+                  <div className="relative z-10 min-w-0">
                     <p className="text-xs font-ui text-slate-500 dark:text-slate-400">
                       پچھلی دعا · {prevDua.displayNumber}
                     </p>
-                    <p className="font-nastaleeq-tight text-lg font-semibold text-slate-900 dark:text-slate-100 truncate">
+                    <p className="font-nastaleeq-tight text-lg font-semibold text-slate-900 dark:text-slate-100 group-hover:text-[#1E3A8A] dark:group-hover:text-[#E5C98B] truncate transition-colors">
                       {prevDua.urduTitle}
                     </p>
                   </div>
-                </button>
+                </LuminousManuscriptCard>
               ) : (
                 <div />
               )}
 
               {nextDua && (
-                <button
-                  type="button"
+                <LuminousManuscriptCard
                   onClick={() => onSelectDua(nextDua.id)}
-                  className="flex items-center justify-between gap-3 rounded-xl border border-blue-200 dark:border-blue-900/70 bg-[#DCE8F6]/50 dark:bg-[#12203A]/80 p-4 text-left hover:bg-[#DCE8F6] dark:hover:bg-[#12203A] transition-colors cursor-pointer"
+                  tiltIntensity={2.2}
+                  className="group flex items-center justify-between gap-3 rounded-xl border border-blue-200 dark:border-blue-900/70 bg-[#DCE8F6]/50 dark:bg-[#12203A]/80 p-4 text-left hover:bg-[#DCE8F6] dark:hover:bg-[#12203A] hover:border-[#1E3A8A]/50 dark:hover:border-[#C8A25B]/60 transition-colors cursor-pointer"
                 >
-                  <div className="min-w-0 text-right flex-1">
+                  <div className="relative z-10 min-w-0 text-right flex-1">
                     <p className="text-xs font-ui text-slate-500 dark:text-slate-400">
                       اگلی دعا · {nextDua.displayNumber}
                     </p>
-                    <p className="font-nastaleeq-tight text-lg font-semibold text-slate-900 dark:text-slate-100 truncate">
+                    <p className="font-nastaleeq-tight text-lg font-semibold text-slate-900 dark:text-slate-100 group-hover:text-[#1E3A8A] dark:group-hover:text-[#E5C98B] truncate transition-colors">
                       {nextDua.urduTitle}
                     </p>
                   </div>
-                  <ArrowLeft className="h-5 w-5 shrink-0 text-[#1E3A8A] dark:text-[#C8A25B]" />
-                </button>
+                  <ArrowLeft className="relative z-10 h-5 w-5 shrink-0 text-[#1E3A8A] dark:text-[#C8A25B] transition-transform duration-200 ease-out group-hover:-translate-x-1" />
+                </LuminousManuscriptCard>
               )}
             </nav>
           </div>

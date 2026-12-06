@@ -4,6 +4,7 @@
  */
 
 import { useCallback, useEffect, useState } from 'react';
+import { MotionConfig } from 'motion/react';
 import { AudioRecitationBar } from './components/AudioRecitationBar';
 import { BookmarksView } from './components/BookmarksView';
 import { DuaIndexView } from './components/DuaIndexView';
@@ -89,6 +90,7 @@ export default function App() {
   const totalBookmarks = duaBookmarks.length + verseBookmarks.length;
 
   return (
+    <MotionConfig reducedMotion="user">
     <div
       dir="rtl"
       lang="ur"
@@ -260,5 +262,6 @@ export default function App() {
 
       <OfflineIndicator />
     </div>
+    </MotionConfig>
   );
 }

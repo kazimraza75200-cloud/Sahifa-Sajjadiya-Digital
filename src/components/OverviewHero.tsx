@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { ArrowLeft, BookOpen, ExternalLink, Headphones, Moon, Sun } from 'lucide-react';
+import { motion } from 'motion/react';
 import {
   ALL_PRAYERS,
   CATEGORY_MAP,
@@ -9,6 +10,11 @@ import {
   SHAMSA_MEDALLION_IMAGE,
 } from '../data/sahifaCatalog';
 import { DuaCategoryId, DuaItem, LastReadState } from '../types/sahifa';
+import {
+  HOVER_SPRING,
+  LuminousManuscriptCard,
+  ManuscriptImageFrame,
+} from './HoverMotionPrimitives';
 import { PWAInstallButton } from './PWAInstallButton';
 
 interface OverviewHeroProps {
@@ -71,49 +77,70 @@ export const OverviewHero: React.FC<OverviewHeroProps> = ({
             {/* Primary Reading Actions */}
             <div className="mt-8 space-y-4">
               <div className="flex flex-wrap items-center gap-3">
-                <button
+                <motion.button
                   type="button"
                   onClick={() =>
                     lastReadDua
                       ? onSelectDua(lastReadDua.id, lastRead?.verseNumber)
                       : onSelectDua('dua-1')
                   }
-                  className="inline-flex min-h-[48px] items-center gap-2.5 rounded-lg bg-[#1E3A8A] dark:bg-[#C8A25B] px-6 py-2.5 text-[#F8FAFC] dark:text-[#0B1528] hover:bg-[#172E6E] dark:hover:bg-[#D7B56F] transition-colors cursor-pointer"
+                  whileHover={{ y: -2.5, scale: 1.015 }}
+                  whileTap={{ scale: 0.98 }}
+                  transition={HOVER_SPRING}
+                  className="hover-shimmer group inline-flex min-h-[48px] items-center gap-2.5 rounded-lg bg-[#1E3A8A] dark:bg-[#C8A25B] px-6 py-2.5 text-[#F8FAFC] dark:text-[#0B1528] hover:bg-[#172E6E] dark:hover:bg-[#D7B56F] transition-colors cursor-pointer"
                 >
-                  <BookOpen className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <BookOpen
+                    className="h-4 w-4 shrink-0 transition-transform duration-200 ease-out group-hover:scale-110 group-hover:-rotate-6"
+                    aria-hidden="true"
+                  />
                   <span className="font-nastaleeq-tight text-lg font-medium leading-none pb-0.5">
                     {lastReadDua
                       ? `مطالعہ جاری رکھیں: دعا ${lastReadDua.urduNumber}`
                       : 'پہلی دعا سے تلاوت شروع کریں'}
                   </span>
-                </button>
+                </motion.button>
 
-                <button
+                <motion.button
                   type="button"
                   onClick={onOpenIndex}
-                  className="inline-flex min-h-[48px] items-center gap-2 rounded-lg border border-blue-300 dark:border-blue-800 bg-[#DCE8F6]/60 dark:bg-[#12203A] px-5 py-2.5 text-slate-800 dark:text-slate-100 hover:bg-[#D1E1F4] dark:hover:bg-[#192B4D] transition-colors cursor-pointer"
+                  whileHover={{ y: -2 }}
+                  whileTap={{ scale: 0.98 }}
+                  transition={HOVER_SPRING}
+                  className="group inline-flex min-h-[48px] items-center gap-2 rounded-lg border border-blue-300 dark:border-blue-800 bg-[#DCE8F6]/60 dark:bg-[#12203A] px-5 py-2.5 text-slate-800 dark:text-slate-100 hover:bg-[#D1E1F4] dark:hover:bg-[#192B4D] hover:border-[#1E3A8A]/50 dark:hover:border-[#C8A25B]/60 transition-colors cursor-pointer"
                 >
                   <span className="font-nastaleeq-tight text-lg leading-none pb-0.5">
                     مکمل فہرستِ دعا
                   </span>
-                  <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
-                </button>
+                  <ArrowLeft
+                    className="h-4 w-4 shrink-0 transition-transform duration-200 ease-out group-hover:-translate-x-1"
+                    aria-hidden="true"
+                  />
+                </motion.button>
 
-                <button
+                <motion.button
                   type="button"
                   onClick={onToggleDarkMode}
-                  className="inline-flex min-h-[48px] items-center gap-2 rounded-lg border border-blue-200 dark:border-blue-800/80 bg-[#DCE8F6]/70 dark:bg-[#12203A] px-4 py-2.5 text-slate-700 dark:text-slate-200 hover:border-blue-300 dark:hover:border-blue-700 transition-colors cursor-pointer"
+                  whileHover={{ y: -2 }}
+                  whileTap={{ scale: 0.98 }}
+                  transition={HOVER_SPRING}
+                  className="group inline-flex min-h-[48px] items-center gap-2 rounded-lg border border-blue-200 dark:border-blue-800/80 bg-[#DCE8F6]/70 dark:bg-[#12203A] px-4 py-2.5 text-slate-700 dark:text-slate-200 hover:border-[#1E3A8A]/40 dark:hover:border-[#C8A25B]/50 transition-colors cursor-pointer"
                   aria-label={darkMode ? 'ڈے موڈ فعال کریں' : 'نائٹ موڈ فعال کریں'}
                 >
                   {darkMode ? (
-                    <Sun className="h-4 w-4 text-[#C8A25B]" aria-hidden="true" />
+                    <Sun
+                      className="h-4 w-4 text-[#C8A25B] transition-transform duration-300 ease-out group-hover:rotate-45 group-hover:scale-110"
+                      aria-hidden="true"
+                    />
                   ) : (
-                    <Moon className="h-4 w-4 text-[#1E3A8A]" aria-hidden="true" />
+                    <Moon
+                      className="h-4 w-4 text-[#1E3A8A] transition-transform duration-300 ease-out group-hover:-rotate-12 group-hover:scale-110"
+                      aria-hidden="true"
+                    />
                   )}
                   <span className="font-nastaleeq-tight text-base leading-none pb-0.5">
                     {darkMode ? 'روشن موڈ' : 'نائٹ موڈ'}
                   </span>
-                </button>
+                </motion.button>
               </div>
 
               <div className="flex flex-wrap items-center gap-4 pt-1">
@@ -122,18 +149,33 @@ export const OverviewHero: React.FC<OverviewHeroProps> = ({
                   href={INTERNET_ARCHIVE_SOURCE_URL}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 text-xs font-ui text-slate-600 dark:text-slate-400 hover:text-[#1E3A8A] dark:hover:text-[#C8A25B] underline underline-offset-4 transition-colors"
+                  className="group inline-flex items-center gap-1.5 text-xs font-ui text-slate-600 dark:text-slate-400 hover:text-[#1E3A8A] dark:hover:text-[#C8A25B] underline underline-offset-4 transition-colors"
                 >
                   <span>Internet Archive Edition — Mufti Jafar Husain</span>
-                  <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <ExternalLink
+                    className="h-3.5 w-3.5 shrink-0 transition-transform duration-200 ease-out group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                    aria-hidden="true"
+                  />
                 </a>
               </div>
             </div>
           </div>
 
-          {/* Illuminated Manuscript Focal Image */}
+          {/* Illuminated Manuscript Focal Image with cursor parallax & golden sheen */}
           <div className="lg:col-span-6">
-            <figure className="relative h-full min-h-[260px] sm:min-h-[340px] overflow-hidden rounded-xl border border-blue-200 dark:border-blue-900/70 bg-[#DCE8F6] dark:bg-[#12203A]">
+            <ManuscriptImageFrame
+              className="h-full min-h-[260px] sm:min-h-[340px] rounded-xl border border-blue-200 dark:border-blue-900/70 bg-[#DCE8F6] dark:bg-[#12203A]"
+              caption={
+                <figcaption className="absolute bottom-0 inset-x-0 p-5 sm:p-6 text-[#F8FAFC]">
+                  <p className="font-arabic text-xl sm:text-2xl text-[#E5C98B]">
+                    الْحَمْدُ لِلَّهِ الْأَوَّلِ بِلَا أَوَّلٍ كَانَ قَبْلَهُ
+                  </p>
+                  <p className="mt-1.5 font-nastaleeq-tight text-sm sm:text-base text-blue-100">
+                    آغازِ دعا اول · حمد و ثنائے الٰہی — انٹرنیٹ کے بغیر بھی مکمل مطالعہ دستیاب
+                  </p>
+                </figcaption>
+              }
+            >
               {!heroImgFailed ? (
                 <img
                   src={HERO_MANUSCRIPT_IMAGE}
@@ -153,15 +195,7 @@ export const OverviewHero: React.FC<OverviewHeroProps> = ({
                 </div>
               )}
               <div className="absolute inset-0 bg-gradient-to-t from-[#081021]/85 via-[#0B1528]/30 to-transparent" />
-              <figcaption className="absolute bottom-0 inset-x-0 p-5 sm:p-6 text-[#F8FAFC]">
-                <p className="font-arabic text-xl sm:text-2xl text-[#E5C98B]">
-                  الْحَمْدُ لِلَّهِ الْأَوَّلِ بِلَا أَوَّلٍ كَانَ قَبْلَهُ
-                </p>
-                <p className="mt-1.5 font-nastaleeq-tight text-sm sm:text-base text-blue-100">
-                  آغازِ دعا اول · حمد و ثنائے الٰہی — انٹرنیٹ کے بغیر بھی مکمل مطالعہ دستیاب
-                </p>
-              </figcaption>
-            </figure>
+            </ManuscriptImageFrame>
           </div>
         </div>
 
@@ -226,15 +260,14 @@ export const OverviewHero: React.FC<OverviewHeroProps> = ({
           {featuredDuas.map((dua) => {
             const cat = CATEGORY_MAP[dua.category];
             return (
-              <button
+              <LuminousManuscriptCard
                 key={dua.id}
-                type="button"
                 onClick={() => onSelectDua(dua.id)}
-                className="group text-right flex flex-col justify-between rounded-xl border border-blue-200/90 dark:border-blue-900/70 bg-[#DCE8F6]/65 dark:bg-[#12203A] p-5 hover:border-[#1E3A8A]/50 dark:hover:border-[#C8A25B]/60 transition-colors cursor-pointer"
+                className="group text-right flex flex-col justify-between rounded-xl border border-blue-200/90 dark:border-blue-900/70 bg-[#DCE8F6]/65 dark:bg-[#12203A] p-5 hover:border-[#1E3A8A]/60 dark:hover:border-[#C8A25B]/70 hover:shadow-lg hover:shadow-[#1E3A8A]/10 dark:hover:shadow-[#040915]/50 transition-colors cursor-pointer"
               >
-                <div>
+                <div className="relative z-10 w-full">
                   <div className="flex items-center justify-between gap-2 text-xs font-ui text-slate-600 dark:text-slate-400">
-                    <span className="tabular-nums font-semibold text-[#1E3A8A] dark:text-[#C8A25B]">
+                    <span className="tabular-nums font-semibold text-[#1E3A8A] dark:text-[#C8A25B] transition-transform duration-200 ease-out group-hover:-translate-x-0.5">
                       {dua.section === 'sahifa' ? `دعا ${dua.displayNumber}` : dua.displayNumber}
                     </span>
                     <span>{cat?.urduLabel}</span>
@@ -249,16 +282,19 @@ export const OverviewHero: React.FC<OverviewHeroProps> = ({
                   </p>
                 </div>
 
-                <div className="mt-5 pt-3 border-t border-blue-200/80 dark:border-blue-900/60 flex items-center justify-between text-xs font-ui text-slate-600 dark:text-slate-400">
+                <div className="relative z-10 w-full mt-5 pt-3 border-t border-blue-200/80 dark:border-blue-900/60 flex items-center justify-between text-xs font-ui text-slate-600 dark:text-slate-400">
                   <span className="tabular-nums">
                     {dua.verses.length} فقرات · {dua.readMinutes} منٹ
                   </span>
-                  <span className="inline-flex items-center gap-1 text-[#1E3A8A] dark:text-[#C8A25B]">
-                    <Headphones className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span className="inline-flex items-center gap-1 text-[#1E3A8A] dark:text-[#C8A25B] transition-transform duration-200 ease-out group-hover:-translate-x-1">
+                    <Headphones
+                      className="h-3.5 w-3.5 transition-transform duration-200 ease-out group-hover:scale-110"
+                      aria-hidden="true"
+                    />
                     <span>تلاوت</span>
                   </span>
                 </div>
-              </button>
+              </LuminousManuscriptCard>
             );
           })}
         </div>
@@ -279,14 +315,17 @@ export const OverviewHero: React.FC<OverviewHeroProps> = ({
               {categoryList.map((cat) => {
                 const count = ALL_PRAYERS.filter((p) => p.category === cat.id).length;
                 return (
-                  <button
+                  <motion.button
                     key={cat.id}
                     type="button"
                     onClick={() => onBrowseCategory(cat.id)}
-                    className="w-full py-4 flex items-center justify-between gap-4 text-right hover:bg-[#DCE8F6]/70 dark:hover:bg-[#12203A] px-2 -mx-2 rounded-lg transition-colors cursor-pointer"
+                    whileHover={{ x: -4 }}
+                    whileTap={{ scale: 0.992 }}
+                    transition={HOVER_SPRING}
+                    className="group hover-rtl-hairline w-full py-4 flex items-center justify-between gap-4 text-right hover:bg-[#DCE8F6]/70 dark:hover:bg-[#12203A] px-2 -mx-2 rounded-lg transition-colors cursor-pointer"
                   >
                     <div className="min-w-0">
-                      <h3 className="font-nastaleeq-tight text-xl font-semibold text-slate-900 dark:text-slate-100">
+                      <h3 className="font-nastaleeq-tight text-xl font-semibold text-slate-900 dark:text-slate-100 group-hover:text-[#1E3A8A] dark:group-hover:text-[#E5C98B] transition-colors">
                         {cat.urduLabel}
                       </h3>
                       <p className="font-nastaleeq-tight text-sm text-slate-600 dark:text-slate-400 mt-0.5 truncate">
@@ -295,16 +334,23 @@ export const OverviewHero: React.FC<OverviewHeroProps> = ({
                     </div>
                     <div className="flex items-center gap-3 shrink-0 text-xs font-ui text-slate-600 dark:text-slate-400">
                       <span className="tabular-nums">{count} دعائیں</span>
-                      <ArrowLeft className="h-4 w-4 text-[#1E3A8A] dark:text-[#C8A25B]" aria-hidden="true" />
+                      <ArrowLeft
+                        className="h-4 w-4 text-[#1E3A8A] dark:text-[#C8A25B] transition-transform duration-200 ease-out group-hover:-translate-x-1.5"
+                        aria-hidden="true"
+                      />
                     </div>
-                  </button>
+                  </motion.button>
                 );
               })}
             </div>
           </div>
 
           {/* Archival Edition Note with Shamsa Artwork */}
-          <aside className="lg:col-span-5 rounded-xl border border-blue-200/90 dark:border-blue-900/70 bg-[#DCE8F6]/65 dark:bg-[#12203A] overflow-hidden">
+          <LuminousManuscriptCard
+            as="aside"
+            tiltIntensity={2}
+            className="group lg:col-span-5 rounded-xl border border-blue-200/90 dark:border-blue-900/70 bg-[#DCE8F6]/65 dark:bg-[#12203A] hover:border-[#1E3A8A]/50 dark:hover:border-[#C8A25B]/60 transition-colors"
+          >
             <div className="aspect-[4/3] w-full overflow-hidden bg-[#D2E2F4] dark:bg-[#0E1A30]">
               {!medallionFailed ? (
                 <img
@@ -312,7 +358,7 @@ export const OverviewHero: React.FC<OverviewHeroProps> = ({
                   alt="اسلامی شمسہ نقاشی اور قدیمی مخطوطہ"
                   referrerPolicy="no-referrer"
                   onError={() => setMedallionFailed(true)}
-                  className="h-full w-full object-cover"
+                  className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
                 />
               ) : (
                 <div className="flex h-full w-full items-center justify-center bg-[#1E3A8A] text-[#E5C98B] font-arabic text-2xl">
@@ -320,7 +366,7 @@ export const OverviewHero: React.FC<OverviewHeroProps> = ({
                 </div>
               )}
             </div>
-            <div className="p-6">
+            <div className="relative z-10 p-6">
               <p className="text-xs font-ui text-[#1E3A8A] dark:text-[#C8A25B]">
                 تعارفِ ترجمہ و اشاعت
               </p>
@@ -336,14 +382,17 @@ export const OverviewHero: React.FC<OverviewHeroProps> = ({
                   href={INTERNET_ARCHIVE_SOURCE_URL}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 text-[#1E3A8A] dark:text-[#C8A25B] hover:underline"
+                  className="group/link inline-flex items-center gap-1 text-[#1E3A8A] dark:text-[#C8A25B] hover:underline"
                 >
                   <span>اصل ماخذ</span>
-                  <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                  <ExternalLink
+                    className="h-3.5 w-3.5 transition-transform duration-200 ease-out group-hover/link:-translate-y-0.5 group-hover/link:translate-x-0.5"
+                    aria-hidden="true"
+                  />
                 </a>
               </div>
             </div>
-          </aside>
+          </LuminousManuscriptCard>
         </div>
       </section>
     </div>

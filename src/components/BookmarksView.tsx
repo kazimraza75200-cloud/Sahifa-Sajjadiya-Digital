@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
 import { ArrowLeft, Bookmark, Trash2 } from 'lucide-react';
+import { motion } from 'motion/react';
 import { ALL_PRAYERS, CATEGORY_MAP } from '../data/sahifaCatalog';
 import { VerseBookmark } from '../types/sahifa';
+import { HOVER_SPRING } from './HoverMotionPrimitives';
 
 interface BookmarksViewProps {
   duaBookmarks: string[];
@@ -109,9 +111,11 @@ export const BookmarksView: React.FC<BookmarksViewProps> = ({
               {savedDuas.map((dua) => {
                 const cat = CATEGORY_MAP[dua.category];
                 return (
-                  <div
+                  <motion.div
                     key={dua.id}
-                    className="py-4 flex items-center justify-between gap-4 hover:bg-[#DCE8F6]/70 dark:hover:bg-[#12203A] px-2 rounded-lg transition-colors"
+                    whileHover={{ x: -4 }}
+                    transition={HOVER_SPRING}
+                    className="group hover-rtl-hairline py-4 flex items-center justify-between gap-4 hover:bg-[#DCE8F6]/70 dark:hover:bg-[#12203A] px-2 rounded-lg transition-colors"
                   >
                     <button
                       type="button"
@@ -127,7 +131,7 @@ export const BookmarksView: React.FC<BookmarksViewProps> = ({
                         <span aria-hidden="true">·</span>
                         <span>{cat?.urduLabel}</span>
                       </div>
-                      <h2 className="mt-1 font-nastaleeq-tight text-xl font-bold text-slate-900 dark:text-slate-100">
+                      <h2 className="mt-1 font-nastaleeq-tight text-xl font-bold text-slate-900 dark:text-slate-100 group-hover:text-[#1E3A8A] dark:group-hover:text-[#E5C98B] transition-colors">
                         {dua.urduTitle}
                       </h2>
                       <p className="font-arabic text-base text-slate-600 dark:text-slate-400 truncate">
@@ -136,24 +140,30 @@ export const BookmarksView: React.FC<BookmarksViewProps> = ({
                     </button>
 
                     <div className="flex items-center gap-1 shrink-0">
-                      <button
+                      <motion.button
                         type="button"
                         onClick={() => onSelectDua(dua.id)}
                         aria-label={`${dua.urduTitle} کھولیں`}
+                        whileHover={{ scale: 1.1, x: -2 }}
+                        whileTap={{ scale: 0.94 }}
+                        transition={HOVER_SPRING}
                         className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg text-[#1E3A8A] dark:text-[#C8A25B] hover:bg-blue-200/60 dark:hover:bg-blue-900/50 cursor-pointer"
                       >
                         <ArrowLeft className="h-5 w-5" />
-                      </button>
-                      <button
+                      </motion.button>
+                      <motion.button
                         type="button"
                         onClick={() => onRemoveDuaBookmark(dua.id)}
                         aria-label="پسندیدہ سے ہٹائیں"
+                        whileHover={{ scale: 1.1 }}
+                        whileTap={{ scale: 0.92 }}
+                        transition={HOVER_SPRING}
                         className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg text-slate-400 hover:text-red-700 dark:hover:text-red-400 hover:bg-blue-200/60 dark:hover:bg-blue-900/50 cursor-pointer"
                       >
                         <Trash2 className="h-4 w-4" />
-                      </button>
+                      </motion.button>
                     </div>
-                  </div>
+                  </motion.div>
                 );
               })}
             </div>

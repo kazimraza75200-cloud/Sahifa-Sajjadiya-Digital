@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Bookmark, BookmarkCheck, Filter, Search, X } from 'lucide-react';
+import { motion } from 'motion/react';
 import {
   ALL_PRAYERS,
   CATEGORY_MAP,
@@ -7,6 +8,7 @@ import {
   normalizeForSearch,
 } from '../data/sahifaCatalog';
 import { DuaCategoryId } from '../types/sahifa';
+import { HOVER_SPRING } from './HoverMotionPrimitives';
 
 interface DuaIndexViewProps {
   selectedCategory: DuaCategoryId;
@@ -113,12 +115,15 @@ export const DuaIndexView: React.FC<DuaIndexViewProps> = ({
               aria-label="دعا نمبر درج کریں"
               className="w-28 min-h-[44px] rounded-lg border border-blue-200 dark:border-blue-800 bg-[#F4F8FD] dark:bg-[#12203A] px-3 text-sm font-ui tabular-nums text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:border-[#1E3A8A] dark:focus:border-[#C8A25B] focus:outline-none"
             />
-            <button
+            <motion.button
               type="submit"
-              className="min-h-[44px] rounded-lg bg-[#1E3A8A] dark:bg-[#C8A25B] px-4 text-sm font-nastaleeq-tight text-[#F8FAFC] dark:text-[#0B1528] hover:bg-[#172E6E] dark:hover:bg-[#D7B56F] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              whileHover={{ y: -1.5, scale: 1.02 }}
+              whileTap={{ scale: 0.97 }}
+              transition={HOVER_SPRING}
+              className="hover-shimmer min-h-[44px] rounded-lg bg-[#1E3A8A] dark:bg-[#C8A25B] px-4 text-sm font-nastaleeq-tight text-[#F8FAFC] dark:text-[#0B1528] hover:bg-[#172E6E] dark:hover:bg-[#D7B56F] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               کھولیں
-            </button>
+            </motion.button>
           </form>
         </div>
       </div>
@@ -142,15 +147,18 @@ export const DuaIndexView: React.FC<DuaIndexViewProps> = ({
                   ? ALL_PRAYERS.length
                   : ALL_PRAYERS.filter((p) => p.category === cat.id).length;
               return (
-                <button
+                <motion.button
                   key={cat.id}
                   type="button"
                   role="tab"
                   aria-selected={isSelected}
                   onClick={() => onSelectCategory(cat.id)}
+                  whileHover={{ y: -2 }}
+                  whileTap={{ scale: 0.97 }}
+                  transition={HOVER_SPRING}
                   className={`min-h-[40px] inline-flex items-center gap-2 rounded-lg px-3.5 py-1.5 text-sm transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     isSelected
-                      ? 'bg-[#1E3A8A] dark:bg-[#C8A25B] text-[#F8FAFC] dark:text-[#0B1528] font-medium'
+                      ? 'bg-[#1E3A8A] dark:bg-[#C8A25B] text-[#F8FAFC] dark:text-[#0B1528] font-medium shadow-sm'
                       : 'bg-[#DCE8F6] dark:bg-[#12203A] text-slate-700 dark:text-slate-300 hover:bg-[#CFE0F5] dark:hover:bg-[#192B4D]'
                   }`}
                 >
@@ -160,7 +168,7 @@ export const DuaIndexView: React.FC<DuaIndexViewProps> = ({
                   <span className="font-ui tabular-nums text-xs opacity-80">
                     {count}
                   </span>
-                </button>
+                </motion.button>
               );
             })}
           </div>
@@ -206,9 +214,11 @@ export const DuaIndexView: React.FC<DuaIndexViewProps> = ({
             const bookmarked = isDuaBookmarked(dua.id);
             const cat = CATEGORY_MAP[dua.category];
             return (
-              <div
+              <motion.div
                 key={dua.id}
-                className="group flex items-center justify-between gap-4 py-4 px-2 sm:px-3 hover:bg-[#DCE8F6]/70 dark:hover:bg-[#12203A] transition-colors rounded-lg"
+                whileHover={{ x: -4 }}
+                transition={HOVER_SPRING}
+                className="group hover-rtl-hairline flex items-center justify-between gap-4 py-4 px-2 sm:px-3 hover:bg-[#DCE8F6]/70 dark:hover:bg-[#12203A] transition-colors rounded-lg"
               >
                 <button
                   type="button"
@@ -217,7 +227,7 @@ export const DuaIndexView: React.FC<DuaIndexViewProps> = ({
                 >
                   {/* Tabular Numeral Index */}
                   <div className="w-14 sm:w-16 shrink-0 pt-1 sm:pt-0 text-center">
-                    <span className="font-ui tabular-nums text-lg sm:text-xl font-semibold text-[#1E3A8A] dark:text-[#C8A25B]">
+                    <span className="inline-block font-ui tabular-nums text-lg sm:text-xl font-semibold text-[#1E3A8A] dark:text-[#C8A25B] transition-transform duration-200 ease-out group-hover:scale-110">
                       {dua.section === 'sahifa' ? dua.displayNumber : `م${dua.number}`}
                     </span>
                   </div>
@@ -245,11 +255,14 @@ export const DuaIndexView: React.FC<DuaIndexViewProps> = ({
                 </button>
 
                 {/* Bookmark Action */}
-                <button
+                <motion.button
                   type="button"
                   onClick={() => onToggleDuaBookmark(dua.id)}
                   aria-label={bookmarked ? 'بُک مارک ہٹائیں' : 'بُک مارک میں محفوظ کریں'}
                   aria-pressed={bookmarked}
+                  whileHover={{ scale: 1.12 }}
+                  whileTap={{ scale: 0.92 }}
+                  transition={HOVER_SPRING}
                   className={`min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg transition-colors shrink-0 cursor-pointer ${
                     bookmarked
                       ? 'text-[#1E3A8A] dark:text-[#C8A25B] bg-[#1E3A8A]/10 dark:bg-[#C8A25B]/15'
@@ -261,8 +274,8 @@ export const DuaIndexView: React.FC<DuaIndexViewProps> = ({
                   ) : (
                     <Bookmark className="h-5 w-5" />
                   )}
-                </button>
-              </div>
+                </motion.button>
+              </motion.div>
             );
           })}
         </div>

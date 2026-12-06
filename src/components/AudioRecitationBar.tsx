@@ -9,7 +9,9 @@ import {
   Volume2,
   X,
 } from 'lucide-react';
+import { motion } from 'motion/react';
 import { DuaItem, RecitationMode } from '../types/sahifa';
+import { HOVER_SPRING } from './HoverMotionPrimitives';
 
 interface AudioRecitationBarProps {
   dua: DuaItem;
@@ -177,46 +179,58 @@ export const AudioRecitationBar: React.FC<AudioRecitationBarProps> = ({
         <div className="mt-3.5 flex flex-wrap items-center justify-between gap-3">
           {/* Transport Buttons */}
           <div className="flex items-center gap-1.5">
-            <button
+            <motion.button
               type="button"
               onClick={onPrevVerse}
               disabled={mode === 'custom-audio' || activeVerseIndex === 0}
               aria-label="پچھلا فقرہ"
+              whileHover={{ scale: 1.1 }}
+              whileTap={{ scale: 0.92 }}
+              transition={HOVER_SPRING}
               className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg text-slate-700 dark:text-slate-200 hover:bg-blue-200/70 dark:hover:bg-blue-900/50 disabled:opacity-35 cursor-pointer"
             >
               <SkipForward className="h-4 w-4" />
-            </button>
+            </motion.button>
 
-            <button
+            <motion.button
               type="button"
               onClick={onTogglePlay}
               aria-label={isPlaying ? 'روکیں' : 'چلائیں'}
-              className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-full bg-[#1E3A8A] dark:bg-[#C8A25B] text-[#F8FAFC] dark:text-[#0B1528] hover:bg-[#172E6E] dark:hover:bg-[#D7B56F] transition-colors cursor-pointer"
+              whileHover={{ scale: 1.08 }}
+              whileTap={{ scale: 0.93 }}
+              transition={HOVER_SPRING}
+              className="hover-shimmer min-h-[44px] min-w-[44px] flex items-center justify-center rounded-full bg-[#1E3A8A] dark:bg-[#C8A25B] text-[#F8FAFC] dark:text-[#0B1528] hover:bg-[#172E6E] dark:hover:bg-[#D7B56F] transition-colors cursor-pointer"
             >
               {isPlaying ? (
                 <Pause className="h-5 w-5" />
               ) : (
                 <Play className="h-5 w-5 fill-current" />
               )}
-            </button>
+            </motion.button>
 
-            <button
+            <motion.button
               type="button"
               onClick={onNextVerse}
               disabled={
                 mode === 'custom-audio' || activeVerseIndex >= dua.verses.length - 1
               }
               aria-label="اگلا فقرہ"
+              whileHover={{ scale: 1.1 }}
+              whileTap={{ scale: 0.92 }}
+              transition={HOVER_SPRING}
               className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg text-slate-700 dark:text-slate-200 hover:bg-blue-200/70 dark:hover:bg-blue-900/50 disabled:opacity-35 cursor-pointer"
             >
               <SkipBack className="h-4 w-4" />
-            </button>
+            </motion.button>
 
-            <button
+            <motion.button
               type="button"
               onClick={onToggleRepeat}
               aria-label="فقرہ دہرائیں"
               aria-pressed={repeatVerse}
+              whileHover={{ scale: 1.1, rotate: -15 }}
+              whileTap={{ scale: 0.92 }}
+              transition={HOVER_SPRING}
               className={`min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg transition-colors cursor-pointer ${
                 repeatVerse
                   ? 'bg-[#1E3A8A]/15 dark:bg-[#C8A25B]/20 text-[#1E3A8A] dark:text-[#C8A25B]'
@@ -224,7 +238,7 @@ export const AudioRecitationBar: React.FC<AudioRecitationBarProps> = ({
               }`}
             >
               <Repeat className="h-4 w-4" />
-            </button>
+            </motion.button>
           </div>
 
           {/* Mode & Speed Selectors */}
