@@ -25,7 +25,7 @@ export const Header: React.FC<HeaderProps> = ({
   const [hoveredNav, setHoveredNav] = useState<ActiveTab | null>(null);
 
   return (
-    <header className="sticky top-0 z-30 h-[54px] md:h-16 border-b border-blue-200/80 dark:border-blue-900/70 bg-[#EBF2FA]/95 dark:bg-[#0B1528]/95 backdrop-blur-md">
+    <header className="sticky top-0 z-30 h-[54px] md:h-16 border-b border-blue-800/80 dark:border-blue-900/80 bg-[#0F244D]/95 dark:bg-[#081329]/95 backdrop-blur-md">
       <div className="mx-auto flex h-full max-w-7xl items-center justify-between gap-8 px-4 sm:px-6 lg:px-8">
         {/* Zone 1: Single text element wordmark */}
         <motion.button
@@ -34,7 +34,7 @@ export const Header: React.FC<HeaderProps> = ({
           whileHover={{ scale: 1.03, y: -1 }}
           whileTap={{ scale: 0.98 }}
           transition={HOVER_SPRING}
-          className="font-nastaleeq-tight text-xl md:text-2xl font-bold text-[#1E3A8A] dark:text-[#E5C98B] whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E3A8A] dark:focus-visible:ring-[#C8A25B] rounded"
+          className="font-nastaleeq-tight text-xl md:text-2xl font-bold text-[#F1D99E] hover:text-[#FBF2D5] transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E5C98B] rounded"
         >
           صحیفہ سجادیہ
         </motion.button>
@@ -57,10 +57,10 @@ export const Header: React.FC<HeaderProps> = ({
                 whileHover={{ y: -1 }}
                 whileTap={{ scale: 0.97 }}
                 transition={HOVER_SPRING}
-                className={`relative font-nastaleeq-tight text-lg whitespace-nowrap shrink-0 py-1.5 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E3A8A] dark:focus-visible:ring-[#C8A25B] rounded-t ${
+                className={`relative font-nastaleeq-tight text-lg whitespace-nowrap shrink-0 py-1.5 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E5C98B] rounded-t ${
                   isActive
-                    ? 'text-[#1E3A8A] dark:text-[#F1F5F9] font-semibold'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
+                    ? 'text-white font-semibold'
+                    : 'text-blue-200/85 hover:text-white'
                 }`}
               >
                 {item.label}
@@ -68,7 +68,7 @@ export const Header: React.FC<HeaderProps> = ({
                   <motion.span
                     layoutId="header-nav-underline"
                     transition={{ type: 'spring', stiffness: 460, damping: 34 }}
-                    className="pointer-events-none absolute inset-x-0 -bottom-[1px] h-[2px] rounded-full bg-[#1E3A8A] dark:bg-[#C8A25B]"
+                    className="pointer-events-none absolute inset-x-0 -bottom-[1px] h-[2px] rounded-full bg-[#E5C98B] dark:bg-[#C8A25B]"
                   />
                 )}
               </motion.button>
@@ -84,7 +84,7 @@ export const Header: React.FC<HeaderProps> = ({
             whileHover={{ y: -1.5, scale: 1.025 }}
             whileTap={{ scale: 0.97 }}
             transition={HOVER_SPRING}
-            className="hover-shimmer group inline-flex min-h-[40px] items-center gap-2 rounded-lg bg-[#1E3A8A] dark:bg-[#C8A25B] px-4 py-2 text-sm font-medium text-[#F8FAFC] dark:text-[#0B1528] hover:bg-[#172E6E] dark:hover:bg-[#D7B56F] transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#1E3A8A] dark:focus-visible:ring-[#C8A25B]"
+            className="hover-shimmer group inline-flex min-h-[40px] items-center gap-2 rounded-lg bg-[#C8A25B] px-4 py-2 text-sm font-medium text-[#0B1528] hover:bg-[#D8B874] transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0F244D] focus-visible:ring-[#E5C98B]"
             aria-label="دعائیں اور فقرات تلاش کریں"
           >
             <Search
